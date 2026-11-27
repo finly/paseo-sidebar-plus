@@ -5,6 +5,7 @@ import {
   type FieldPlacement,
   type HostColor,
   type RowField,
+  type SortOrder,
   deviceDisplaySettings,
   displaySettings,
 } from "../shared/display-settings";
@@ -63,5 +64,16 @@ export function useDisplaySettings() {
       updateFilters((current) => (kind ? { ...current, [kind]: [] } : { hosts: [], projects: [], labels: [] })),
     [updateFilters],
   );
-  return { state, filters, setFieldPlacement, setOption, setHostColor, toggleFilter, clearFilters };
+  /**
+   * The Order row: "manual" turns drag order on and keeps the sort value for undragged workspaces, while a
+   * sort choice turns it off. One save, so both fields cannot land on different revisions.
+   */
+  const setOrder = useCallback(
+    (value: SortOrder | "manual"): Promise<boolean> =>
+      value === "manual"
+        ? update((values) => ({ ...values, manualOrder: true }))
+        : update((values) => ({ ...values, manualOrder: false, sort: value })),
+    [update],
+  );
+  return { state, filters, setFieldPlacement, setOption, setHostColor, setOrder, toggleFilter, clearFilters };
 }

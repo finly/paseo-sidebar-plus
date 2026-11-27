@@ -68,6 +68,10 @@ const SORT_OPTIONS: readonly Option<SortOrder>[] = [
   { label: "options.created", value: "created" },
 ];
 
+/** Manual is an extra value on the Order row; it is not a sort. */
+type OrderValue = SortOrder | "manual";
+const ORDER_OPTIONS: readonly Option<OrderValue>[] = [...SORT_OPTIONS, { label: "options.manual", value: "manual" }];
+
 const TEXT_SIZE_OPTIONS: readonly Option<TextSize>[] = [
   { label: "options.small", value: "small" },
   { label: "options.default", value: "default" },
@@ -89,6 +93,8 @@ const INDENT_OPTIONS: readonly Option<Indentation>[] = [
 const ROW_HEIGHT = 34;
 /** Every segmented control has the same width, split evenly between its segments. */
 const SEGMENTED_WIDTH = 228;
+/** The Order row has four segments, so it takes the width the other rows leave unused. */
+const ORDER_SEGMENTED_WIDTH = 268;
 /** Child rows sit under their section heading. */
 const SECTION_INDENT = 12;
 
@@ -135,6 +141,7 @@ function Segmented<Value extends string>({
   disabled,
   theme,
   label,
+  width = SEGMENTED_WIDTH,
 }: {
   options: readonly Option<Value>[];
   value: Value;
@@ -142,9 +149,11 @@ function Segmented<Value extends string>({
   disabled: boolean;
   theme: PluginTheme;
   label: string;
+  /** Overrides the shared width, for controls with more options than the rest. */
+  width?: number;
 }) {
   const t = useT();
-  const segmentWidth = (SEGMENTED_WIDTH - TRACK_PADDING * 2) / options.length;
+  const segmentWidth = (width - TRACK_PADDING * 2) / options.length;
   const selectedIndex = Math.max(
     0,
     options.findIndex((option) => option.value === value),
@@ -159,7 +168,7 @@ function Segmented<Value extends string>({
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
       style={{
-        width: SEGMENTED_WIDTH,
+        width,
         height: TRACK_HEIGHT,
         flexDirection: "row",
         padding: TRACK_PADDING,
@@ -245,10 +254,37 @@ function SectionTitle({ title, theme }: { title: string; theme: PluginTheme }) {
   );
 }
 
-function OptionRow({ label, theme, children }: { label: string; theme: PluginTheme; children: ReactNode }) {
+function OptionRow({
+  label,
+  small = false,
+  theme,
+  children,
+}: {
+  label: string;
+  /** A dependent row: smaller text, less height, muted label. */
+  small?: boolean;
+  theme: PluginTheme;
+  children: ReactNode;
+}) {
   return (
-    <View style={{ minHeight: ROW_HEIGHT, marginVertical: 2, flexDirection: "row", alignItems: "center", gap: 12 }}>
-      <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, color: theme.colors.foreground, fontSize: 13 }}>
+    <View
+      style={{
+        minHeight: small ? 28 : ROW_HEIGHT,
+        marginVertical: small ? 0 : 2,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+      }}
+    >
+      <Text
+        numberOfLines={1}
+        style={{
+          flex: 1,
+          minWidth: 0,
+          color: small ? theme.colors.foregroundMuted : theme.colors.foreground,
+          fontSize: small ? 12 : 13,
+        }}
+      >
         {label}
       </Text>
       {children}
@@ -658,9 +694,13 @@ export function ViewOptionsHeader({
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [newGroupHovered, setNewGroupHovered] = useState(false);
-  const { state, filters: storedFilters, setFieldPlacement, setOption, setHostColor, toggleFilter, clearFilters } = useDisplaySettings();
+  const { state, filters: storedFilters, setFieldPlacement, setOption, setHostColor, setOrder, toggleFilter, clearFilters } = useDisplaySettings();
   const hosts = useHosts();
   const disabled = state.status !== "ready";
+  const manualOrder = settings.grouping === "project" && settings.manualOrder;
+  /** Manual is offered only where drag order exists; labels and status keep the three sorts. */
+  const orderOptions: readonly Option<OrderValue>[] = settings.grouping === "project" ? ORDER_OPTIONS : SORT_OPTIONS;
+  const orderValue: OrderValue = manualOrder ? "manual" : settings.sort;
   const hostName = (serverId: string) => hosts.find((host) => host.serverId === serverId)?.label?.trim() || serverId;
   const projectName = (key: string) => filterOptions.projects.find((project) => project.key === key)?.title ?? key;
   const labelName = (key: string) =>
@@ -945,27 +985,31 @@ export function ViewOptionsHeader({
                 disabled={disabled}
                 theme={theme}
               />
-              <SwitchRow
-                label={t("options.manualOrder")}
-                value={settings.manualOrder}
-                onChange={(value) => void setOption("manualOrder", value)}
-                // Saved orders are per project, so they apply in project grouping only.
-                disabled={disabled || settings.grouping !== "project"}
-                theme={theme}
-              />
-              {/* Manual order replaces the sort; it still places workspaces not yet dragged. Status sections sort by time in status, as in Paseo. */}
-              <OptionRow label={t("options.sort")} theme={theme}>
+              {/* Manual order replaces the visible sort but still uses the sort value for workspaces not yet dragged.
+                  Status sections sort by time in status, as in Paseo, so the whole row is disabled there. */}
+              <OptionRow label={t("options.order")} theme={theme}>
                 <Segmented
-                  label={t("options.sort")}
-                  options={SORT_OPTIONS}
-                  value={settings.sort}
-                  onChange={(value) => void setOption("sort", value)}
-                  disabled={
-                    disabled || settings.grouping === "status" || (settings.grouping === "project" && settings.manualOrder)
-                  }
+                  label={t("options.order")}
+                  options={orderOptions}
+                  value={orderValue}
+                  onChange={(value) => void setOrder(value)}
+                  disabled={disabled || settings.grouping === "status"}
+                  width={ORDER_SEGMENTED_WIDTH}
                   theme={theme}
                 />
               </OptionRow>
+              {manualOrder ? (
+                <OptionRow small label={t("options.newWorkspaces")} theme={theme}>
+                  <Segmented
+                    label={t("options.newWorkspaces")}
+                    options={SORT_OPTIONS}
+                    value={settings.sort}
+                    onChange={(value) => void setOption("sort", value)}
+                    disabled={disabled}
+                    theme={theme}
+                  />
+                </OptionRow>
+              ) : null}
               <OptionRow label={t("options.checks")} theme={theme}>
                 <Segmented
                   label={t("options.checks")}
