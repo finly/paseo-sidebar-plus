@@ -9,6 +9,7 @@ import {
   type Grouping,
   type HostColor,
   type Indentation,
+  type ProjectClickAction,
   type RowField,
   type RowHeight,
   type SortOrder,
@@ -66,6 +67,12 @@ const SORT_OPTIONS: readonly Option<SortOrder>[] = [
   { label: "options.name", value: "name" },
   { label: "options.activity", value: "lastActivity" },
   { label: "options.created", value: "created" },
+];
+
+const OPEN_TOP_OPTIONS: readonly Option<ProjectClickAction>[] = [
+  { label: "options.off", value: "off" },
+  { label: "options.oneClick", value: "single" },
+  { label: "options.doubleClick", value: "double" },
 ];
 
 const TEXT_SIZE_OPTIONS: readonly Option<TextSize>[] = [
@@ -951,6 +958,26 @@ export function ViewOptionsHeader({
                 onChange={(value) => void setOption("manualOrder", value)}
                 // Saved orders are per project, so they apply in project grouping only.
                 disabled={disabled || settings.grouping !== "project"}
+                theme={theme}
+              />
+              {/* Project headers only, so both follow the row above: project grouping only. */}
+              <OptionRow label={t("options.openTopWorkspace")} theme={theme}>
+                <Segmented
+                  label={t("options.openTopWorkspace")}
+                  options={OPEN_TOP_OPTIONS}
+                  value={settings.openTopWorkspaceOn}
+                  onChange={(value) => void setOption("openTopWorkspaceOn", value)}
+                  disabled={disabled || settings.grouping !== "project"}
+                  theme={theme}
+                />
+              </OptionRow>
+              <SwitchRow
+                label={t("options.expandOnOpenTop")}
+                value={settings.expandOnOpenTop}
+                onChange={(value) => void setOption("expandOnOpenTop", value)}
+                disabled={
+                  disabled || settings.grouping !== "project" || settings.openTopWorkspaceOn === "off"
+                }
                 theme={theme}
               />
               {/* Manual order replaces the sort; it still places workspaces not yet dragged. Status sections sort by time in status, as in Paseo. */}
