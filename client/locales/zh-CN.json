@@ -16,7 +16,9 @@
     "newGroupEllipsis": "新建分组…",
     "newWorkspace": "新建工作区",
     "ungrouped": "未分组",
-    "unlabelled": "无标签"
+    "unlabelled": "无标签",
+    "showMore_one": "再显示 {{count}} 个",
+    "showMore_other": "再显示 {{count}} 个"
   },
   "search": {
     "placeholder": "搜索工作区",
@@ -24,7 +26,9 @@
   },
   "jump": {
     "label": "跳到当前",
-    "a11y": "跳到当前工作区"
+    "a11y": "跳到当前工作区",
+    "latestLabel": "跳到最新",
+    "latestA11y": "跳到最新工作区"
   },
   "time": {
     "now": "刚刚",
@@ -239,7 +243,10 @@
     "default": "默认",
     "large": "大",
     "compact": "紧凑",
-    "roomy": "宽松"
+    "roomy": "宽松",
+    "collapseByDefault": "默认折叠分区",
+    "sectionRows": "每个分区的行数",
+    "sectionAge": "隐藏早于（天）"
   },
   "bulkArchive": {
     "title": "归档 {{name}} 中的工作区",

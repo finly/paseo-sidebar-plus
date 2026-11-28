@@ -14,6 +14,7 @@ O Sidebar+ é uma visualização de barra lateral em que você cria grupos para 
 - **Recolher:** grupos e projetos recolhidos mostram uma contagem, e um ponto de status quando algo precisa de atenção ou está em execução.
 - **Agrupar por:** projeto, status ou rótulo.
 - **Ordenar:** por nome, última atividade ou data de criação, ou arraste os workspaces para uma ordem manual.
+- **Limites:** mostre os poucos workspaces mais recentes por seção de projeto ou rótulo, e oculte os que estão sem uso há um número definido de dias. O restante fica atrás de uma linha Mostrar mais, a contagem do cabeçalho continua sendo a total, o workspace aberto sempre aparece, e a busca ou os filtros ignoram os limites.
 
 ## Linhas dos workspaces
 

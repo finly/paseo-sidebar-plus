@@ -14,6 +14,7 @@ Sidebar+ est une vue de barre latérale où vous créez des groupes pour vos pro
 - **Replier :** les groupes et projets repliés affichent un nombre, et un point de statut quand un travail demande votre attention ou est en cours.
 - **Grouper par :** projet, statut ou libellé.
 - **Trier :** par nom, dernière activité ou date de création, ou faites glisser les espaces de travail dans un ordre manuel.
+- **Limites :** affichez les quelques espaces de travail les plus récents par section de projet ou de libellé, et masquez ceux inactifs depuis un nombre de jours défini. Les autres restent derrière une ligne Afficher plus, le nombre dans l’en-tête reste le total, l’espace de travail ouvert s’affiche toujours, et la recherche ou les filtres ignorent les limites.
 
 ## Lignes des espaces de travail
 

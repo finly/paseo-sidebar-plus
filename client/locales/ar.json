@@ -16,7 +16,13 @@
     "newGroupEllipsis": "مجموعة جديدة…",
     "newWorkspace": "مساحة عمل جديدة",
     "ungrouped": "بلا مجموعة",
-    "unlabelled": "بلا تسمية"
+    "unlabelled": "بلا تسمية",
+    "showMore_zero": "إظهار المزيد ({{count}})",
+    "showMore_one": "إظهار المزيد ({{count}})",
+    "showMore_two": "إظهار المزيد ({{count}})",
+    "showMore_few": "إظهار المزيد ({{count}})",
+    "showMore_many": "إظهار المزيد ({{count}})",
+    "showMore_other": "إظهار المزيد ({{count}})"
   },
   "search": {
     "placeholder": "البحث في مساحات العمل",
@@ -24,7 +30,9 @@
   },
   "jump": {
     "label": "الانتقال إلى الحالية",
-    "a11y": "الانتقال إلى مساحة العمل الحالية"
+    "a11y": "الانتقال إلى مساحة العمل الحالية",
+    "latestLabel": "الانتقال إلى الأحدث",
+    "latestA11y": "الانتقال إلى أحدث مساحة عمل"
   },
   "time": {
     "now": "الآن",
@@ -255,7 +263,10 @@
     "default": "افتراضي",
     "large": "كبير",
     "compact": "مضغوط",
-    "roomy": "واسع"
+    "roomy": "واسع",
+    "collapseByDefault": "طي الأقسام افتراضيًا",
+    "sectionRows": "الصفوف لكل قسم",
+    "sectionAge": "إخفاء الأقدم من (أيام)"
   },
   "bulkArchive": {
     "title": "أرشفة مساحات العمل في {{name}}",

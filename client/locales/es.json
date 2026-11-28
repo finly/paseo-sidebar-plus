@@ -16,7 +16,9 @@
     "newGroupEllipsis": "Nuevo grupo…",
     "newWorkspace": "Nuevo espacio",
     "ungrouped": "Sin grupo",
-    "unlabelled": "Sin etiqueta"
+    "unlabelled": "Sin etiqueta",
+    "showMore_one": "Mostrar {{count}} más",
+    "showMore_other": "Mostrar {{count}} más"
   },
   "search": {
     "placeholder": "Buscar espacios",
@@ -24,7 +26,9 @@
   },
   "jump": {
     "label": "Ir al actual",
-    "a11y": "Ir al espacio de trabajo actual"
+    "a11y": "Ir al espacio de trabajo actual",
+    "latestLabel": "Ir al más reciente",
+    "latestA11y": "Ir al espacio de trabajo más reciente"
   },
   "time": {
     "now": "ahora",
@@ -239,7 +243,10 @@
     "default": "Normal",
     "large": "Grande",
     "compact": "Compacta",
-    "roomy": "Amplia"
+    "roomy": "Amplia",
+    "collapseByDefault": "Contraer secciones por defecto",
+    "sectionRows": "Filas por sección",
+    "sectionAge": "Ocultar más antiguos que (días)"
   },
   "bulkArchive": {
     "title": "Archivar espacios de trabajo en {{name}}",

@@ -16,7 +16,11 @@
     "newGroupEllipsis": "Новая группа…",
     "newWorkspace": "Новая область",
     "ungrouped": "Без группы",
-    "unlabelled": "Без метки"
+    "unlabelled": "Без метки",
+    "showMore_one": "Показать ещё {{count}}",
+    "showMore_few": "Показать ещё {{count}}",
+    "showMore_many": "Показать ещё {{count}}",
+    "showMore_other": "Показать ещё {{count}}"
   },
   "search": {
     "placeholder": "Поиск областей",
@@ -24,7 +28,9 @@
   },
   "jump": {
     "label": "К текущей",
-    "a11y": "Перейти к текущей рабочей области"
+    "a11y": "Перейти к текущей рабочей области",
+    "latestLabel": "К последней",
+    "latestA11y": "Перейти к последней рабочей области"
   },
   "time": {
     "now": "сейчас",
@@ -247,7 +253,10 @@
     "default": "Обычный",
     "large": "Крупный",
     "compact": "Плотно",
-    "roomy": "Просторно"
+    "roomy": "Просторно",
+    "collapseByDefault": "Сворачивать разделы по умолчанию",
+    "sectionRows": "Строк в разделе",
+    "sectionAge": "Скрывать старше (дней)"
   },
   "bulkArchive": {
     "title": "Архивировать рабочие пространства в {{name}}",
