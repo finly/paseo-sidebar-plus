@@ -58,7 +58,7 @@ import { type JumpTracker, JumpPills, useJumpToRow } from "./jump-to-active";
 import { useSectionReveal } from "./reveal";
 import { useWorkspaceActivity } from "./workspace-activity";
 import { useMinuteNow } from "./snapshot-fields";
-import { capSectionItems, cutoffOf } from "../shared/section-cap";
+import { type CappedSection, capSectionItems, cutoffOf } from "../shared/section-cap";
 import { stickyStyle, useSurfaceBehind } from "./web";
 
 const DEFAULT_SETTINGS: DisplaySettings = displaySettings.schema.parse({});
@@ -813,6 +813,21 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
         a.key === UNLABELLED_SECTION ? 1 : b.key === UNLABELLED_SECTION ? -1 : a.title.localeCompare(b.title),
       );
   }, [grouping, sectionGroups, pinned, t]);
+  /** The rows each flat section shows with the cap applied, keyed by section key. */
+  const cappedSections = useMemo(() => {
+    const map = new Map<string, CappedSection<WorkspaceRef>>();
+    for (const section of flatSections)
+      map.set(
+        section.key,
+        capSectionItems(section.items, (reference) => reference.key, {
+          ...capLimits,
+          activity,
+          alwaysVisible,
+          revealed: reveal.has(section.key),
+        }),
+      );
+    return map;
+  }, [flatSections, capLimits, activity, alwaysVisible, reveal]);
   /** Full orders, before filters, so a drag made while filtered keeps the hidden items' places. */
   const fullProjectOrder = (projectKey: string): string[] => {
     const project = unfiltered.find((entry) => String(entry.key) === projectKey);
@@ -966,6 +981,17 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
   };
   const activeCollapsed = collapsedParents(activeSpot);
   const latestCollapsed = collapsedParents(latestSpot);
+  /** The project or section key whose cap hides the latest row behind "Show more"; null when it is not capped out. */
+  const latestCappedBy = ((): string | null => {
+    if (!latestKey || !latestSpot) return null;
+    if (latestSpot.kind === "project")
+      return cappedProjects.get(latestSpot.projectKey)?.keys.includes(latestKey) === false ? latestSpot.projectKey : null;
+    if (latestSpot.kind === "section") {
+      const capped = cappedSections.get(latestSpot.sectionKey);
+      return capped && !capped.visible.some((reference) => reference.key === latestKey) ? latestSpot.sectionKey : null;
+    }
+    return null;
+  })();
   const viewportRef = useRef<View>(null);
   const jump = useJumpToRow(drag.scrollRef, viewportRef, activeKey);
   const latestJump = useJumpToRow(drag.scrollRef, viewportRef, latestKey);
@@ -983,11 +1009,13 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
     latestKey !== activeKey &&
     latestSpot !== null &&
     drag.dragging === null &&
-    (latestCollapsed !== null || latestJump.offscreen !== null);
-  const jumpTo = (tracker: JumpTracker, collapsed: CollapsedParents | null) => {
-    if (collapsed) {
+    (latestCollapsed !== null || latestCappedBy !== null || latestJump.offscreen !== null);
+  /** Expands collapsed parents and reveals a capped section first, then scrolls once the row renders. */
+  const jumpTo = (tracker: JumpTracker, collapsed: CollapsedParents | null, cappedBy: string | null = null) => {
+    if (collapsed || cappedBy) {
       tracker.jump(true);
-      void viewCollapse.expand(collapsed);
+      if (cappedBy) reveal.revealSection(cappedBy);
+      if (collapsed) void viewCollapse.expand(collapsed);
     } else tracker.jump(false);
   };
   /** Wraps a tracked workspace row so its position can be measured for a jump. */
@@ -1353,12 +1381,7 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
             {sections}
             {flatSections.map((section) => {
               const collapsed = isCollapsed("sections", section.key);
-              const capped = capSectionItems(section.items, (reference) => reference.key, {
-                ...capLimits,
-                activity,
-                alwaysVisible,
-                revealed: reveal.has(section.key),
-              });
+              const capped = cappedSections.get(section.key) ?? { visible: section.items, hidden: 0 };
               return (
                 <View key={section.key}>
                   <View style={drag.dragging ? undefined : stickyStyle(0, surface, STICKY_SECTION_Z)}>
@@ -1459,8 +1482,8 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
                         id: "latest",
                         label: t("jump.latestLabel"),
                         accessibilityLabel: t("jump.latestA11y"),
-                        direction: latestCollapsed ? null : latestJump.offscreen,
-                        onPress: () => jumpTo(latestJump, latestCollapsed),
+                        direction: latestCollapsed || latestCappedBy ? null : latestJump.offscreen,
+                        onPress: () => jumpTo(latestJump, latestCollapsed, latestCappedBy),
                       },
                     ]
                   : []),
