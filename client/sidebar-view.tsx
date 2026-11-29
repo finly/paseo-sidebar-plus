@@ -621,6 +621,8 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
   const collapse = useCollapse();
   /** Search query, kept in memory only (not saved). */
   const [query, setQuery] = useState("");
+  /** Counts presses of the header's search button; the box focuses when it changes. */
+  const [focusRequests, setFocusRequests] = useState(0);
   const search = normalizeQuery(query);
   const searching = search !== "";
   /** undefined: editor closed; null: creating; a group: editing it. */
@@ -1270,13 +1272,15 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
           filters={filters}
           filterOptions={{ projects: projectOptions, labels: labelOptions }}
           onNewGroup={() => newGroup()}
-          search={<SearchBox value={query} onChange={setQuery} theme={theme} />}
+          search={<SearchBox value={query} onChange={setQuery} theme={theme} focusRequest={focusRequests} />}
           rightInset={scrollbarGutter}
           collapseByDefault={collapse.collapsedByDefault}
           onCollapseByDefaultChange={(value) => {
             reveal.resetAll();
             void collapse.setDefaultCollapsed(value);
           }}
+          onFocusSearch={() => setFocusRequests((requests) => requests + 1)}
+          onJumpToActive={activeKey ? () => jumpTo(jump, activeCollapsed) : null}
         />
         <View ref={viewportRef} collapsable={false} style={{ flex: 1 }}>
           <ScrollView

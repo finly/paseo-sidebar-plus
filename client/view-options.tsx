@@ -7,6 +7,7 @@ import {
   type DisplaySettings,
   type FieldPlacement,
   type Grouping,
+  type HeaderLayout,
   type HostColor,
   type Indentation,
   type RowField,
@@ -18,7 +19,7 @@ import {
   ROW_FIELDS,
 } from "../shared/display-settings";
 import { useHosts } from "@getpaseo/plugin/client";
-import { type FilterKind, type Filters, UNLABELLED_KEY } from "../shared/filters";
+import { type FilterKind, type Filters, UNLABELLED_KEY, hasActiveFilters } from "../shared/filters";
 import { useDisplaySettings } from "./display-settings";
 import { hostColorValue } from "./group-editor";
 import { type MessageKey, type Translate, useT } from "./i18n";
@@ -88,6 +89,11 @@ const INDENT_OPTIONS: readonly Option<Indentation>[] = [
   { label: "options.small", value: "small" },
   { label: "options.medium", value: "medium" },
   { label: "options.large", value: "large" },
+];
+
+const HEADER_LAYOUT_OPTIONS: readonly Option<HeaderLayout>[] = [
+  { label: "options.headerIcons", value: "icons" },
+  { label: "options.headerSearch", value: "search" },
 ];
 
 const ROW_HEIGHT = 34;
@@ -661,6 +667,47 @@ function filterSummary(
 
 const hostCount = (t: Translate) => (count: number) => t("filter.hostCount", { count });
 
+/** One icon button in the view header: a hover fill, and the accent when it stands for a state that is on. */
+function HeaderButton({
+  label,
+  active = false,
+  onPress,
+  theme,
+  children,
+}: {
+  label: string;
+  /** Highlighted: the control's state is on (an icon that toggles something). */
+  active?: boolean;
+  onPress(): void;
+  theme: PluginTheme;
+  /** The glyph, drawn in the color the button's state calls for. */
+  children(color: string): ReactNode;
+}) {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={() => {
+        setHovered(false);
+        onPress();
+      }}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
+      style={({ pressed }) => ({
+        width: 28,
+        height: 28,
+        borderRadius: 6,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: active || pressed || hovered ? theme.colors.surface2 : "transparent",
+      })}
+    >
+      {children(active ? theme.colors.accent : hovered ? theme.colors.foreground : theme.colors.foregroundMuted)}
+    </Pressable>
+  );
+}
+
 /** "Workspaces" header with a display preferences button, matching Paseo's own sidebar header. */
 export function ViewOptionsHeader({
   theme,
@@ -672,6 +719,8 @@ export function ViewOptionsHeader({
   rightInset = 0,
   collapseByDefault,
   onCollapseByDefaultChange,
+  onFocusSearch,
+  onJumpToActive,
 }: {
   theme: PluginTheme;
   settings: DisplaySettings;
@@ -686,14 +735,16 @@ export function ViewOptionsHeader({
   /** Device-scoped: groups, projects, and sections start collapsed; their expanded ones stay expanded. */
   collapseByDefault: boolean;
   onCollapseByDefaultChange(value: boolean): void;
+  /** Puts the cursor in the search field, from the header's search button. */
+  onFocusSearch(): void;
+  /** Scrolls the open workspace into view; null hides the button while no workspace is open. */
+  onJumpToActive: (() => void) | null;
 }) {
   const t = useT();
   const [expandedFilter, setExpandedFilter] = useState<FilterKind | null>(null);
   const toggleExpanded = (kind: FilterKind) => setExpandedFilter((current) => (current === kind ? null : kind));
   const [hostColorsExpanded, setHostColorsExpanded] = useState(false);
   const [open, setOpen] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const [newGroupHovered, setNewGroupHovered] = useState(false);
   const { state, filters: storedFilters, setFieldPlacement, setOption, setHostColor, setOrder, toggleFilter, clearFilters } = useDisplaySettings();
   const hosts = useHosts();
   const disabled = state.status !== "ready";
@@ -709,70 +760,87 @@ export function ViewOptionsHeader({
   const showHostFilter = hosts.length > 1;
   const showProjectFilter = filterOptions.projects.length > 1;
   const showLabelFilter = filterOptions.labels.length > 0 || storedFilters.labels.length > 0;
+  const showFilters = showHostFilter || showProjectFilter || showLabelFilter;
+  /** The filter button opens the preferences on the first filter that can narrow the list. */
+  const openFilters = () => {
+    setExpandedFilter(showHostFilter ? "hosts" : showProjectFilter ? "projects" : "labels");
+    setOpen(true);
+  };
+  const iconLayout = settings.headerLayout === "icons";
+  const newGroup = (
+    <HeaderButton label={t("common.newGroup")} onPress={onNewGroup} theme={theme}>
+      {(color) => <Icon name="ListPlus" size={16} color={color} />}
+    </HeaderButton>
+  );
   return (
-    <View
-      style={{
-        zIndex: 1,
-        flexDirection: "row",
-        alignItems: "center",
-        // Space between the search box and the header buttons.
-        gap: 12,
-        paddingLeft: 8,
-        paddingRight: 8 + rightInset,
-        paddingVertical: 6,
-        borderBottomWidth: 1,
-        borderBottomColor: theme.colors.border,
-      }}
-    >
-      {search}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-        {/* Groups only exist in project grouping. */}
-        {settings.grouping === "project" ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("common.newGroup")}
-            onPress={() => {
-              setNewGroupHovered(false);
-              onNewGroup();
-            }}
-            onHoverIn={() => setNewGroupHovered(true)}
-            onHoverOut={() => setNewGroupHovered(false)}
-            style={({ pressed }) => ({
-              width: 28,
-              height: 28,
-              borderRadius: 6,
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: pressed || newGroupHovered ? theme.colors.surface2 : "transparent",
-            })}
-          >
-            <Icon
-              name="ListPlus"
-              size={16}
-              color={newGroupHovered ? theme.colors.foreground : theme.colors.foregroundMuted}
-            />
-          </Pressable>
-        ) : null}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t("options.preferences")}
-          onPress={() => {
-            setHovered(false);
-            setOpen(true);
-          }}
-          onHoverIn={() => setHovered(true)}
-          onHoverOut={() => setHovered(false)}
-          style={({ pressed }) => ({
-            width: 28,
-            height: 28,
-            borderRadius: 6,
+    <View style={{ zIndex: 1 }}>
+      {iconLayout ? (
+        <View
+          style={{
+            flexDirection: "row",
             alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: pressed || hovered ? theme.colors.surface2 : "transparent",
-          })}
+            gap: 2,
+            paddingHorizontal: 8,
+            paddingVertical: 4,
+            borderBottomWidth: 1,
+            borderBottomColor: theme.colors.border,
+          }}
         >
-          <SlidersIcon color={hovered ? theme.colors.foreground : theme.colors.foregroundMuted} />
-        </Pressable>
+          {/* Groups only exist in project grouping. */}
+          {settings.grouping === "project" ? newGroup : null}
+          <HeaderButton label={t("a11y.focusSearch")} onPress={onFocusSearch} theme={theme}>
+            {(color) => <Icon name="Search" size={16} color={color} />}
+          </HeaderButton>
+          {onJumpToActive ? (
+            <HeaderButton label={t("jump.a11y")} onPress={onJumpToActive} theme={theme}>
+              {(color) => <Icon name="LocateFixed" size={16} color={color} />}
+            </HeaderButton>
+          ) : null}
+          <HeaderButton
+            label={t(collapseByDefault ? "a11y.expandAll" : "a11y.collapseAll")}
+            active={collapseByDefault}
+            onPress={() => onCollapseByDefaultChange(!collapseByDefault)}
+            theme={theme}
+          >
+            {(color) => <Icon name={collapseByDefault ? "ChevronsUpDown" : "ChevronsDownUp"} size={16} color={color} />}
+          </HeaderButton>
+        </View>
+      ) : null}
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          // Space between the search box and the header buttons.
+          gap: 12,
+          paddingLeft: 8,
+          paddingRight: 8 + rightInset,
+          paddingVertical: 6,
+          borderBottomWidth: 1,
+          borderBottomColor: theme.colors.border,
+        }}
+      >
+        {search}
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+          {iconLayout
+            ? showFilters
+              ? (
+                  <HeaderButton
+                    label={t("options.filter")}
+                    active={hasActiveFilters(filters)}
+                    onPress={openFilters}
+                    theme={theme}
+                  >
+                    {(color) => <Icon name="ListFilter" size={16} color={color} />}
+                  </HeaderButton>
+                )
+              : null
+            : settings.grouping === "project"
+              ? newGroup
+              : null}
+          <HeaderButton label={t("options.preferences")} onPress={() => setOpen(true)} theme={theme}>
+            {(color) => <SlidersIcon color={color} />}
+          </HeaderButton>
+        </View>
       </View>
       <Modal title={t("options.preferences")} open={open} onOpenChange={setOpen}>
         <Modal.Content contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 16, gap: 16 }}>
@@ -964,6 +1032,16 @@ export function ViewOptionsHeader({
           <View>
             <SectionTitle title={t("options.display")} theme={theme} />
             <View style={{ paddingLeft: SECTION_INDENT }}>
+              <OptionRow label={t("options.header")} theme={theme}>
+                <Segmented
+                  label={t("options.header")}
+                  options={HEADER_LAYOUT_OPTIONS}
+                  value={settings.headerLayout}
+                  onChange={(value) => void setOption("headerLayout", value)}
+                  disabled={disabled}
+                  theme={theme}
+                />
+              </OptionRow>
               <SwitchRow
                 label={t("options.showBackground")}
                 value={settings.showBackground}

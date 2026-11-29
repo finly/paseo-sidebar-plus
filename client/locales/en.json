@@ -109,7 +109,10 @@
     "icon": "Icon: {{icon}}",
     "hostColor": "Host color: {{color}}",
     "option": "{{name}}: {{value}}",
-    "filter": "{{name}} filter: {{value}}"
+    "filter": "{{name}} filter: {{value}}",
+    "focusSearch": "Focus search",
+    "collapseAll": "Collapse all sections",
+    "expandAll": "Expand all sections"
   },
   "pinned": {
     "title": "Pinned",
@@ -214,6 +217,9 @@
     "density": "Density",
     "showHosts": "Show hosts",
     "hostColors": "Host colors",
+    "header": "Header",
+    "headerIcons": "Icons",
+    "headerSearch": "Search only",
     "showBackground": "Show background workspaces",
     "showLastActivity": "Show last activity",
     "order": "Order",
