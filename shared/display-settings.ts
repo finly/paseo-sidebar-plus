@@ -48,10 +48,6 @@ export type ChecksDisplay = (typeof CHECKS_DISPLAYS)[number];
 export const GROUPINGS = ["project", "status", "label"] as const;
 export type Grouping = (typeof GROUPINGS)[number];
 
-/** Header above the list: the compact icon row over the search field, or the search band alone. */
-export const HEADER_LAYOUTS = ["icons", "search"] as const;
-export type HeaderLayout = (typeof HEADER_LAYOUTS)[number];
-
 /** Workspace order within a project. */
 export const SORT_ORDERS = ["name", "lastActivity", "created"] as const;
 export type SortOrder = (typeof SORT_ORDERS)[number];
@@ -121,12 +117,21 @@ const placement = z.enum(FIELD_PLACEMENTS);
 export const displaySettings = defineSettings({
   id: "display",
   scope: "host",
-  version: 3,
+  version: 4,
   migrate: (values, fromVersion) => {
-    if (fromVersion >= 2 || typeof values !== "object" || values === null) return values;
-    const { indentation } = values as { indentation?: unknown };
-    if (typeof indentation !== "string" || !(indentation in V1_INDENTATIONS)) return values;
-    return { ...values, indentation: V1_INDENTATIONS[indentation] };
+    if (typeof values !== "object" || values === null) return values;
+    let next: Record<string, unknown> = { ...values };
+    if (fromVersion < 2) {
+      const { indentation } = next;
+      if (typeof indentation === "string" && indentation in V1_INDENTATIONS)
+        next = { ...next, indentation: V1_INDENTATIONS[indentation] };
+    }
+    // Version 3 stored a header layout; the header is one band again, so the key goes.
+    if (fromVersion < 4) {
+      const { headerLayout: _dropped, ...rest } = next;
+      next = rest;
+    }
+    return next;
   },
   schema: z.object({
     fields: z
@@ -142,8 +147,6 @@ export const displaySettings = defineSettings({
       .default({ ...DEFAULT_FIELD_PLACEMENTS }),
     title: z.enum(TITLE_SOURCES).default("title"),
     grouping: z.enum(GROUPINGS).default("project").catch("project"),
-    /** Version 3: the header layout. Documents from before it take the default. */
-    headerLayout: z.enum(HEADER_LAYOUTS).default("icons").catch("icons"),
     checksDisplay: z.enum(CHECKS_DISPLAYS).default("iconAndText"),
     // `catch`: a stored "manual" value from before Manual moved into the Order row falls back to the default.
     sort: z.enum(SORT_ORDERS).default("created").catch("created"),

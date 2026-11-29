@@ -7,7 +7,6 @@ import {
   type DisplaySettings,
   type FieldPlacement,
   type Grouping,
-  type HeaderLayout,
   type HostColor,
   type Indentation,
   type RowField,
@@ -89,11 +88,6 @@ const INDENT_OPTIONS: readonly Option<Indentation>[] = [
   { label: "options.small", value: "small" },
   { label: "options.medium", value: "medium" },
   { label: "options.large", value: "large" },
-];
-
-const HEADER_LAYOUT_OPTIONS: readonly Option<HeaderLayout>[] = [
-  { label: "options.headerIcons", value: "icons" },
-  { label: "options.headerSearch", value: "search" },
 ];
 
 const ROW_HEIGHT = 34;
@@ -719,7 +713,6 @@ export function ViewOptionsHeader({
   rightInset = 0,
   collapseByDefault,
   onCollapseByDefaultChange,
-  onFocusSearch,
   onJumpToActive,
 }: {
   theme: PluginTheme;
@@ -735,8 +728,6 @@ export function ViewOptionsHeader({
   /** Device-scoped: groups, projects, and sections start collapsed; their expanded ones stay expanded. */
   collapseByDefault: boolean;
   onCollapseByDefaultChange(value: boolean): void;
-  /** Puts the cursor in the search field, from the header's search button. */
-  onFocusSearch(): void;
   /** Scrolls the open workspace into view; null hides the button while no workspace is open. */
   onJumpToActive: (() => void) | null;
 }) {
@@ -766,7 +757,6 @@ export function ViewOptionsHeader({
     setExpandedFilter(showHostFilter ? "hosts" : showProjectFilter ? "projects" : "labels");
     setOpen(true);
   };
-  const iconLayout = settings.headerLayout === "icons";
   const newGroup = (
     <HeaderButton label={t("common.newGroup")} onPress={onNewGroup} theme={theme}>
       {(color) => <Icon name="ListPlus" size={16} color={color} />}
@@ -774,38 +764,6 @@ export function ViewOptionsHeader({
   );
   return (
     <View style={{ zIndex: 1 }}>
-      {iconLayout ? (
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 2,
-            paddingHorizontal: 8,
-            paddingVertical: 4,
-            borderBottomWidth: 1,
-            borderBottomColor: theme.colors.border,
-          }}
-        >
-          {/* Groups only exist in project grouping. */}
-          {settings.grouping === "project" ? newGroup : null}
-          <HeaderButton label={t("a11y.focusSearch")} onPress={onFocusSearch} theme={theme}>
-            {(color) => <Icon name="Search" size={16} color={color} />}
-          </HeaderButton>
-          {onJumpToActive ? (
-            <HeaderButton label={t("jump.a11y")} onPress={onJumpToActive} theme={theme}>
-              {(color) => <Icon name="LocateFixed" size={16} color={color} />}
-            </HeaderButton>
-          ) : null}
-          <HeaderButton
-            label={t(collapseByDefault ? "a11y.expandAll" : "a11y.collapseAll")}
-            active={collapseByDefault}
-            onPress={() => onCollapseByDefaultChange(!collapseByDefault)}
-            theme={theme}
-          >
-            {(color) => <Icon name={collapseByDefault ? "ChevronsUpDown" : "ChevronsDownUp"} size={16} color={color} />}
-          </HeaderButton>
-        </View>
-      ) : null}
       <View
         style={{
           flexDirection: "row",
@@ -821,22 +779,31 @@ export function ViewOptionsHeader({
       >
         {search}
         <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-          {iconLayout
-            ? showFilters
-              ? (
-                  <HeaderButton
-                    label={t("options.filter")}
-                    active={hasActiveFilters(filters)}
-                    onPress={openFilters}
-                    theme={theme}
-                  >
-                    {(color) => <Icon name="ListFilter" size={16} color={color} />}
-                  </HeaderButton>
-                )
-              : null
-            : settings.grouping === "project"
-              ? newGroup
-              : null}
+          {/* Groups only exist in project grouping. */}
+          {settings.grouping === "project" ? newGroup : null}
+          {onJumpToActive ? (
+            <HeaderButton label={t("jump.a11y")} onPress={onJumpToActive} theme={theme}>
+              {(color) => <Icon name="LocateFixed" size={16} color={color} />}
+            </HeaderButton>
+          ) : null}
+          <HeaderButton
+            label={t(collapseByDefault ? "a11y.expandAll" : "a11y.collapseAll")}
+            active={collapseByDefault}
+            onPress={() => onCollapseByDefaultChange(!collapseByDefault)}
+            theme={theme}
+          >
+            {(color) => <Icon name={collapseByDefault ? "ChevronsUpDown" : "ChevronsDownUp"} size={16} color={color} />}
+          </HeaderButton>
+          {showFilters ? (
+            <HeaderButton
+              label={t("options.filter")}
+              active={hasActiveFilters(filters)}
+              onPress={openFilters}
+              theme={theme}
+            >
+              {(color) => <Icon name="ListFilter" size={16} color={color} />}
+            </HeaderButton>
+          ) : null}
           <HeaderButton label={t("options.preferences")} onPress={() => setOpen(true)} theme={theme}>
             {(color) => <SlidersIcon color={color} />}
           </HeaderButton>
@@ -1032,16 +999,6 @@ export function ViewOptionsHeader({
           <View>
             <SectionTitle title={t("options.display")} theme={theme} />
             <View style={{ paddingLeft: SECTION_INDENT }}>
-              <OptionRow label={t("options.header")} theme={theme}>
-                <Segmented
-                  label={t("options.header")}
-                  options={HEADER_LAYOUT_OPTIONS}
-                  value={settings.headerLayout}
-                  onChange={(value) => void setOption("headerLayout", value)}
-                  disabled={disabled}
-                  theme={theme}
-                />
-              </OptionRow>
               <SwitchRow
                 label={t("options.showBackground")}
                 value={settings.showBackground}

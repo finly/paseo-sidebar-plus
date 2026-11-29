@@ -1,7 +1,7 @@
 import type { PluginSidebarViewProps } from "@getpaseo/plugin/client";
 import { Icon, TextInput } from "@getpaseo/plugin/client/ui";
-import { useEffect, useRef, useState } from "react";
-import { type TextInput as NativeTextInput, Pressable, View } from "react-native";
+import { useState } from "react";
+import { Pressable, View } from "react-native";
 import { useT } from "./i18n";
 
 /** Search field in the view header: search icon, query input, and a Clear button while a query is typed. Fills the free width. */
@@ -9,20 +9,13 @@ export function SearchBox({
   value,
   onChange,
   theme,
-  focusRequest = 0,
 }: {
   value: string;
   onChange(value: string): void;
   theme: PluginSidebarViewProps["theme"];
-  /** Increments to put the cursor in the input, from the header's search button. */
-  focusRequest?: number;
 }) {
   const t = useT();
   const [clearHovered, setClearHovered] = useState(false);
-  const input = useRef<NativeTextInput>(null);
-  useEffect(() => {
-    if (focusRequest > 0) input.current?.focus();
-  }, [focusRequest]);
   return (
     <View
       style={{
@@ -42,7 +35,6 @@ export function SearchBox({
     >
       <Icon name="Search" color={theme.colors.foregroundMuted} size={14} />
       <TextInput
-        ref={input}
         value={value}
         onChangeText={onChange}
         onKeyPress={(event) => {
