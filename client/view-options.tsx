@@ -661,7 +661,7 @@ function filterSummary(
 
 const hostCount = (t: Translate) => (count: number) => t("filter.hostCount", { count });
 
-/** One icon button in the view header: a hover fill, and the accent when it stands for a state that is on. */
+/** One icon button in the view header: a hover fill, the accent when it stands for a state that is on, and a tooltip on hover. */
 function HeaderButton({
   label,
   active = false,
@@ -679,26 +679,50 @@ function HeaderButton({
 }) {
   const [hovered, setHovered] = useState(false);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={() => {
-        setHovered(false);
-        onPress();
-      }}
-      onHoverIn={() => setHovered(true)}
-      onHoverOut={() => setHovered(false)}
-      style={({ pressed }) => ({
-        width: 28,
-        height: 28,
-        borderRadius: 6,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: active || pressed || hovered ? theme.colors.surface2 : "transparent",
-      })}
-    >
-      {children(active ? theme.colors.accent : hovered ? theme.colors.foreground : theme.colors.foregroundMuted)}
-    </Pressable>
+    <View style={{ position: "relative" }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={() => {
+          setHovered(false);
+          onPress();
+        }}
+        onHoverIn={() => setHovered(true)}
+        onHoverOut={() => setHovered(false)}
+        style={({ pressed }) => ({
+          width: 28,
+          height: 28,
+          borderRadius: 6,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: active || pressed || hovered ? theme.colors.surface2 : "transparent",
+        })}
+      >
+        {children(active ? theme.colors.accent : hovered ? theme.colors.foreground : theme.colors.foregroundMuted)}
+      </Pressable>
+      {hovered ? (
+        // Anchored to the button's right edge, so a tooltip on the last button cannot leave the sidebar.
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            top: 28,
+            right: 0,
+            zIndex: 2,
+            paddingHorizontal: 6,
+            paddingVertical: 3,
+            borderRadius: 4,
+            borderWidth: 1,
+            borderColor: theme.colors.border,
+            backgroundColor: theme.colors.surface2,
+          }}
+        >
+          <Text numberOfLines={1} style={{ color: theme.colors.foreground, fontSize: 11, lineHeight: 14 }}>
+            {label}
+          </Text>
+        </View>
+      ) : null}
+    </View>
   );
 }
 
