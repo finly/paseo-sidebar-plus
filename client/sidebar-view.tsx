@@ -1026,6 +1026,36 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
     [pinned, grouping, projects, groupsDoc, flatSections],
   );
   const activeSpot = spotOf(activeKey);
+  /** Every section the list shows now, for the header's collapse-all button. */
+  const shownTargets = useMemo(
+    () => ({
+      groups: visibleGroups.map((group) => group.id),
+      projects: projects.map((project) => String(project.key)),
+      sections: flatSections.map((section) => section.key),
+      pinned: pinned.length > 0,
+    }),
+    [visibleGroups, projects, flatSections, pinned],
+  );
+  /**
+   * What the list draws at its top level: groups and ungrouped projects, or status and label sections.
+   * Folded groups hide their projects, so those do not decide whether everything on screen is folded.
+   */
+  const topLevel = useMemo(
+    () =>
+      grouping === "project"
+        ? [
+            ...visibleGroups.map((group) => ({ kind: "groups" as const, id: group.id })),
+            ...ungrouped.map((project) => ({ kind: "projects" as const, id: String(project.key) })),
+          ]
+        : flatSections.map((section) => ({ kind: "sections" as const, id: section.key })),
+    [grouping, visibleGroups, ungrouped, flatSections],
+  );
+  const pinnedShowing = pinned.length > 0;
+  /** True when every section on screen is folded: the header button then expands instead. */
+  const allCollapsed =
+    (topLevel.length > 0 || pinnedShowing) &&
+    topLevel.every((entry) => isCollapsed(entry.kind, entry.id)) &&
+    (!pinnedShowing || pinnedCollapsed);
   /** The most recently prompted workspace on display. */
   const latestRef = latestOrder[0]?.items[0] ?? null;
   const latestKey = latestRef?.key ?? null;
@@ -1347,6 +1377,11 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
           onCollapseByDefaultChange={(value) => {
             reveal.resetAll();
             void collapse.setDefaultCollapsed(value);
+          }}
+          allCollapsed={allCollapsed}
+          onSetAllCollapsed={(value) => {
+            reveal.resetAll();
+            void collapseControls.setAllCollapsed(shownTargets, value);
           }}
           onJumpToActive={activeKey ? () => jumpTo(jump, activeCollapsed) : null}
         />

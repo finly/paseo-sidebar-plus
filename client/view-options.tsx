@@ -757,6 +757,8 @@ export function ViewOptionsHeader({
   rightInset = 0,
   collapseByDefault,
   onCollapseByDefaultChange,
+  allCollapsed,
+  onSetAllCollapsed,
   onJumpToActive,
 }: {
   theme: PluginTheme;
@@ -772,6 +774,10 @@ export function ViewOptionsHeader({
   /** Device-scoped: groups, projects, and sections start collapsed; their expanded ones stay expanded. */
   collapseByDefault: boolean;
   onCollapseByDefaultChange(value: boolean): void;
+  /** Every section the list shows is folded, so the collapse button expands them instead. */
+  allCollapsed: boolean;
+  /** Folds or unfolds every section the list shows now, after `allCollapsed`. */
+  onSetAllCollapsed(value: boolean): void;
   /** Scrolls the open workspace into view; null hides the button while no workspace is open. */
   onJumpToActive: (() => void) | null;
 }) {
@@ -831,12 +837,12 @@ export function ViewOptionsHeader({
             </HeaderButton>
           ) : null}
           <HeaderButton
-            label={t(collapseByDefault ? "a11y.expandAll" : "a11y.collapseAll")}
-            active={collapseByDefault}
-            onPress={() => onCollapseByDefaultChange(!collapseByDefault)}
+            label={t(allCollapsed ? "a11y.expandAll" : "a11y.collapseAll")}
+            active={allCollapsed}
+            onPress={() => onSetAllCollapsed(!allCollapsed)}
             theme={theme}
           >
-            {(color) => <Icon name={collapseByDefault ? "ChevronsUpDown" : "ChevronsDownUp"} size={16} color={color} />}
+            {(color) => <Icon name={allCollapsed ? "ChevronsUpDown" : "ChevronsDownUp"} size={16} color={color} />}
           </HeaderButton>
           {showFilters ? (
             <HeaderButton

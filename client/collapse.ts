@@ -8,15 +8,20 @@ export interface CollapseControls {
   toggle(kind: CollapseKind, id: string): Promise<boolean>;
   /** Collapses or expands every id in `ids` in one save. */
   setCollapsed(kind: CollapseKind, ids: readonly string[], value: boolean): Promise<boolean>;
+  /** Collapses or expands the given groups, projects, sections, and (when `pinned`) the Pinned section in one save. */
+  setAllCollapsed(targets: CollapseTargets, value: boolean): Promise<boolean>;
   /** Expands the given groups, projects, sections, and (when `pinned`) the Pinned section in one save. */
-  expand(targets: {
-    groups?: readonly string[];
-    projects?: readonly string[];
-    sections?: readonly string[];
-    pinned?: boolean;
-  }): Promise<boolean>;
+  expand(targets: CollapseTargets): Promise<boolean>;
   readonly pinnedCollapsed: boolean;
   togglePinned(): Promise<boolean>;
+}
+
+/** Groups, projects, sections, and (when `pinned`) the Pinned section a bulk change applies to. */
+export interface CollapseTargets {
+  groups?: readonly string[];
+  projects?: readonly string[];
+  sections?: readonly string[];
+  pinned?: boolean;
 }
 
 /**
@@ -62,14 +67,34 @@ export function useCollapse() {
     if (state.status !== "ready") return Promise.resolve(false);
     return state.save({ ...state.values, pinned: !state.values.pinned }, state.revision);
   }, [state]);
+  /**
+   * Collapses or expands every given id in one save. The list holds ids that differ from the default,
+   * so a state equal to the default removes them.
+   */
+  const setAllCollapsed = useCallback(
+    (targets: CollapseTargets, value: boolean): Promise<boolean> => {
+      if (state.status !== "ready") return Promise.resolve(false);
+      const merged = (kind: CollapseKind) => {
+        const ids = new Set(targets[kind] ?? []);
+        const rest = state.values[kind].filter((entry) => !ids.has(entry));
+        return value !== collapsedByDefault ? [...rest, ...ids] : rest;
+      };
+      return state.save(
+        {
+          ...state.values,
+          groups: merged("groups"),
+          projects: merged("projects"),
+          sections: merged("sections"),
+          pinned: targets.pinned ? value !== collapsedByDefault : state.values.pinned,
+        },
+        state.revision,
+      );
+    },
+    [state, collapsedByDefault],
+  );
   /** Expands the given groups, projects, sections, and (when `pinned`) the Pinned section in one save. */
   const expand = useCallback(
-    (targets: {
-      groups?: readonly string[];
-      projects?: readonly string[];
-      sections?: readonly string[];
-      pinned?: boolean;
-    }): Promise<boolean> => {
+    (targets: CollapseTargets): Promise<boolean> => {
       if (state.status !== "ready") return Promise.resolve(false);
       const expandedFlag = collapsedByDefault;
       const keep = (kind: CollapseKind) => {
@@ -106,6 +131,7 @@ export function useCollapse() {
     isCollapsed,
     toggle,
     setCollapsed,
+    setAllCollapsed,
     expand,
     pinnedCollapsed,
     togglePinned,
@@ -158,6 +184,14 @@ export function useViewCollapse(collapse: CollapseControls, narrowed: boolean): 
       toggle: (kind, id) =>
         apply((state) => ({ ...state, [kind]: withIds(state[kind], [id], !state[kind].has(id)) })),
       setCollapsed: (kind, ids, value) => apply((state) => ({ ...state, [kind]: withIds(state[kind], ids, value) })),
+      setAllCollapsed: (targets, value) =>
+        apply((state) => ({
+          ...state,
+          groups: withIds(state.groups, targets.groups ?? [], value),
+          projects: withIds(state.projects, targets.projects ?? [], value),
+          sections: withIds(state.sections, targets.sections ?? [], value),
+          pinned: targets.pinned ? value : state.pinned,
+        })),
       expand: (targets) =>
         apply((state) => ({
           ...state,
