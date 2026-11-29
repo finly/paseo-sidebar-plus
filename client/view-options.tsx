@@ -661,6 +661,9 @@ function filterSummary(
 
 const hostCount = (t: Translate) => (count: number) => t("filter.hostCount", { count });
 
+/** How long the pointer rests on an icon before its tooltip shows. */
+const TOOLTIP_DELAY = 500;
+
 /** One icon button in the view header: a hover fill, the accent when it stands for a state that is on, and a tooltip on hover. */
 function HeaderButton({
   label,
@@ -678,6 +681,16 @@ function HeaderButton({
   children(color: string): ReactNode;
 }) {
   const [hovered, setHovered] = useState(false);
+  /** Set once the pointer has rested on the button: the tooltip waits, the hover fill does not. */
+  const [tipShown, setTipShown] = useState(false);
+  useEffect(() => {
+    if (!hovered) {
+      setTipShown(false);
+      return;
+    }
+    const timer = setTimeout(() => setTipShown(true), TOOLTIP_DELAY);
+    return () => clearTimeout(timer);
+  }, [hovered]);
   return (
     <View style={{ position: "relative" }}>
       <Pressable
@@ -700,7 +713,7 @@ function HeaderButton({
       >
         {children(active ? theme.colors.accent : hovered ? theme.colors.foreground : theme.colors.foregroundMuted)}
       </Pressable>
-      {hovered ? (
+      {tipShown ? (
         // Anchored to the button's right edge, so a tooltip on the last button cannot leave the sidebar.
         <View
           pointerEvents="none"
