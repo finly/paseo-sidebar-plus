@@ -23,8 +23,7 @@
   "search": {
     "placeholder": "Search workspaces",
     "clear": "Clear search",
-    "a11y": "Open Paseo search",
-    "shortcut": "⌘K"
+    "a11y": "Open Paseo search"
   },
   "jump": {
     "label": "Jump to current",

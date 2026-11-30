@@ -41,7 +41,6 @@ export function PaseoSearchBar({ theme }: { theme: PluginSidebarViewProps["theme
       <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, color: theme.colors.foregroundMuted, fontSize: 13 }}>
         {t("search.placeholder")}
       </Text>
-      <Text style={{ color: theme.colors.foregroundMuted, fontSize: 11 }}>{t("search.shortcut")}</Text>
     </Pressable>
   );
 }
