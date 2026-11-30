@@ -26,7 +26,14 @@ declare const document: DomTarget & {
 };
 declare const KeyboardEvent: new (
   type: string,
-  init: { key: string; code: string; metaKey: boolean; bubbles: boolean; cancelable: boolean },
+  init: {
+    key: string;
+    code: string;
+    metaKey: boolean;
+    bubbles: boolean;
+    cancelable: boolean;
+    composed: boolean;
+  },
 ) => unknown;
 
 const IS_WEB = Platform.OS === "web";
@@ -65,17 +72,17 @@ export function swallowNextClick(): void {
  */
 export function openPaseoSearch(): boolean {
   if (!IS_WEB) return false;
-  // The app listens on the window, so a bubbling event from the focused node reaches it.
+  // `composed` lets the event leave a shadow root: the app draws plugins inside one, and a plain
+  // bubbling event would stop at its boundary before reaching the window listener.
   const event = new KeyboardEvent("keydown", {
     key: "k",
     code: "KeyK",
     metaKey: true,
     bubbles: true,
     cancelable: true,
+    composed: true,
   });
-  const target = document.activeElement ?? document.body;
-  if (target?.dispatchEvent(event)) return true;
-  document.dispatchEvent(event);
+  document.body.dispatchEvent(event);
   return true;
 }
 

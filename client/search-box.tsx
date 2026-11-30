@@ -25,6 +25,8 @@ export function PaseoSearchBar({ theme }: { theme: PluginSidebarViewProps["theme
       style={{
         flex: 1,
         minWidth: 0,
+        // A press, not a caret: this bar opens Paseo's search instead of editing text.
+        cursor: "pointer",
         flexDirection: "row",
         alignItems: "center",
         gap: 6,
@@ -39,8 +41,9 @@ export function PaseoSearchBar({ theme }: { theme: PluginSidebarViewProps["theme
     >
       <Icon name="Search" color={theme.colors.foregroundMuted} size={14} />
       <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, color: theme.colors.foregroundMuted, fontSize: 13 }}>
-        {t("search.placeholder")}
+        {t("search.palettePlaceholder")}
       </Text>
+      <Text style={{ color: theme.colors.foregroundMuted, fontSize: 11 }}>{t("search.shortcut")}</Text>
     </Pressable>
   );
 }

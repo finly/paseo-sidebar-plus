@@ -834,7 +834,23 @@ export function ViewOptionsHeader({
           borderBottomColor: theme.colors.border,
         }}
       >
-        {search}
+        {search ?? (
+          // No bar: a section label keeps the buttons anchored instead of floating alone.
+          <Text
+            numberOfLines={1}
+            style={{
+              flex: 1,
+              minWidth: 0,
+              color: theme.colors.foregroundMuted,
+              fontSize: 11,
+              fontWeight: "600",
+              letterSpacing: 0.6,
+              textTransform: "uppercase",
+            }}
+          >
+            {t("header.workspaces")}
+          </Text>
+        )}
         <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
           {/* Groups only exist in project grouping. */}
           {settings.grouping === "project" ? newGroup : null}

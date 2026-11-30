@@ -3,6 +3,9 @@
     "title": "Sidebar+",
     "description": "Projects and workspaces, organized your way"
   },
+  "header": {
+    "workspaces": "Workspaces"
+  },
   "common": {
     "back": "Back",
     "cancel": "Cancel",
@@ -23,7 +26,9 @@
   "search": {
     "placeholder": "Search workspaces",
     "clear": "Clear search",
-    "a11y": "Open Paseo search"
+    "a11y": "Open Paseo search",
+    "palettePlaceholder": "Search",
+    "shortcut": "⌘K"
   },
   "jump": {
     "label": "Jump to current",
@@ -258,7 +263,7 @@
     "sectionAge": "Hide older than (days)",
     "searchBar": "Search bar",
     "searchPaseo": "Paseo",
-    "searchSidebarPlus": "Sidebar+"
+    "searchSidebarPlus": "Workspaces"
   },
   "bulkArchive": {
     "title": "Archive workspaces in {{name}}",
