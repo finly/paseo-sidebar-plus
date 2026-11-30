@@ -48,10 +48,6 @@ export type ChecksDisplay = (typeof CHECKS_DISPLAYS)[number];
 export const GROUPINGS = ["project", "status", "label"] as const;
 export type Grouping = (typeof GROUPINGS)[number];
 
-/** The view's search control: nothing, a bar standing for Paseo's search shortcut, or Sidebar+'s filter field. */
-export const SEARCH_BARS = ["off", "paseo", "field"] as const;
-export type SearchBar = (typeof SEARCH_BARS)[number];
-
 /** Workspace order within a project. */
 export const SORT_ORDERS = ["name", "lastActivity", "created"] as const;
 export type SortOrder = (typeof SORT_ORDERS)[number];
@@ -121,26 +117,12 @@ const placement = z.enum(FIELD_PLACEMENTS);
 export const displaySettings = defineSettings({
   id: "display",
   scope: "host",
-  version: 6,
+  version: 2,
   migrate: (values, fromVersion) => {
-    if (typeof values !== "object" || values === null) return values;
-    let next: Record<string, unknown> = { ...values };
-    if (fromVersion < 2) {
-      const { indentation } = next;
-      if (typeof indentation === "string" && indentation in V1_INDENTATIONS)
-        next = { ...next, indentation: V1_INDENTATIONS[indentation] };
-    }
-    // Version 3 stored a header layout; the header is one band again, so the key goes.
-    if (fromVersion < 4) {
-      const { headerLayout: _dropped, ...rest } = next;
-      next = rest;
-    }
-    // Version 5 held a switch for the field; version 6 makes the search a three-way choice.
-    if (fromVersion < 6 && typeof next.showSearchField === "boolean") {
-      const { showSearchField, ...rest } = next;
-      next = { ...rest, searchBar: showSearchField ? "field" : "off" };
-    }
-    return next;
+    if (fromVersion >= 2 || typeof values !== "object" || values === null) return values;
+    const { indentation } = values as { indentation?: unknown };
+    if (typeof indentation !== "string" || !(indentation in V1_INDENTATIONS)) return values;
+    return { ...values, indentation: V1_INDENTATIONS[indentation] };
   },
   schema: z.object({
     fields: z
@@ -165,8 +147,8 @@ export const displaySettings = defineSettings({
     showHosts: z.boolean().default(true),
     /** Host tag color per host, keyed by server id; unset hosts use the accent. */
     hostColors: z.record(z.string(), z.enum(HOST_COLORS)).default({}),
-    /** Which search the view shows: none, a bar standing for Paseo's shortcut, or its own filter field. */
-    searchBar: z.enum(SEARCH_BARS).default("off"),
+    /** The view's own search field, on by default: it filters this list in place. */
+    showSearchField: z.boolean().default(true),
     /** Show workspaces marked as background. */
     showBackground: z.boolean().default(false),
     /** Show the last activity time on the right of line 1. */

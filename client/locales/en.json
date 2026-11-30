@@ -25,10 +25,7 @@
   },
   "search": {
     "placeholder": "Search workspaces",
-    "clear": "Clear search",
-    "a11y": "Open Paseo search",
-    "palettePlaceholder": "Search",
-    "shortcut": "⌘K"
+    "clear": "Clear search"
   },
   "jump": {
     "label": "Jump to current",
@@ -211,7 +208,15 @@
     "projectCount_one": "{{count}} project",
     "projectCount_other": "{{count}} projects",
     "labelCount_one": "{{count}} label",
-    "labelCount_other": "{{count}} labels"
+    "labelCount_other": "{{count}} labels",
+    "active": "Filtered: {{summary}}",
+    "clearAll": "Clear filters",
+    "kindHosts_one": "{{count}} host",
+    "kindHosts_other": "{{count}} hosts",
+    "kindProjects_one": "{{count}} project",
+    "kindProjects_other": "{{count}} projects",
+    "kindLabels_one": "{{count}} label",
+    "kindLabels_other": "{{count}} labels"
   },
   "options": {
     "preferences": "Display preferences",
@@ -256,9 +261,7 @@
     "collapseByDefault": "Collapse sections by default",
     "sectionRows": "Rows per section",
     "sectionAge": "Hide older than (days)",
-    "searchBar": "Search bar",
-    "searchPaseo": "Paseo",
-    "searchSidebarPlus": "Workspaces"
+    "searchField": "Search field"
   },
   "bulkArchive": {
     "title": "Archive workspaces in {{name}}",

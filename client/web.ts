@@ -11,32 +11,30 @@ declare const window: {
   getComputedStyle(element: DomElement): { backgroundColor: string };
   addEventListener(type: "click", listener: (event: DomEvent) => void, capture: boolean): void;
   removeEventListener(type: "click", listener: (event: DomEvent) => void, capture: boolean): void;
+  addEventListener(type: "keydown", listener: (event: KeyEvent) => void): void;
+  removeEventListener(type: "keydown", listener: (event: KeyEvent) => void): void;
 };
 interface DomEvent {
   stopPropagation(): void;
   preventDefault(): void;
 }
-interface DomTarget {
-  dispatchEvent(event: unknown): boolean;
+interface KeyEvent {
+  key: string;
 }
-declare const document: DomTarget & {
-  activeElement: DomTarget | null;
-  body: DomTarget;
-  dispatchEvent(event: unknown): boolean;
-};
-declare const KeyboardEvent: new (
-  type: string,
-  init: {
-    key: string;
-    code: string;
-    metaKey: boolean;
-    bubbles: boolean;
-    cancelable: boolean;
-    composed: boolean;
-  },
-) => unknown;
 
 const IS_WEB = Platform.OS === "web";
+
+/** Web: run `onEscape` while `active`, so a popover or tooltip can be dismissed from the keyboard. */
+export function useEscapeKey(active: boolean, onEscape: () => void): void {
+  useEffect(() => {
+    if (!IS_WEB || !active) return;
+    const onKey = (event: KeyEvent) => {
+      if (event.key === "Escape") onEscape();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active, onEscape]);
+}
 
 export async function openExternal(url: string): Promise<void> {
   if (IS_WEB) {
@@ -64,26 +62,6 @@ export function swallowNextClick(): void {
   window.addEventListener("click", swallow, true);
   // No click follows when the pointer is released outside the window.
   const timer = setTimeout(remove, 100);
-}
-
-/**
- * Web: press the shortcut the sidebar's Search row runs, so a search bar in the view stands for Paseo's
- * palette. Off web there is no such shortcut and callers show their own field instead.
- */
-export function openPaseoSearch(): boolean {
-  if (!IS_WEB) return false;
-  // `composed` lets the event leave a shadow root: the app draws plugins inside one, and a plain
-  // bubbling event would stop at its boundary before reaching the window listener.
-  const event = new KeyboardEvent("keydown", {
-    key: "k",
-    code: "KeyK",
-    metaKey: true,
-    bubbles: true,
-    cancelable: true,
-    composed: true,
-  });
-  document.body.dispatchEvent(event);
-  return true;
 }
 
 const isTransparent = (color: string) => color === "" || color === "transparent" || /^rgba\(.*,\s*0\)$/.test(color);

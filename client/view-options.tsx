@@ -11,7 +11,6 @@ import {
   type Indentation,
   type RowField,
   type RowHeight,
-  type SearchBar,
   type SortOrder,
   type TextSize,
   type TitleSource,
@@ -23,6 +22,7 @@ import { type FilterKind, type Filters, UNLABELLED_KEY, hasActiveFilters } from 
 import { useDisplaySettings } from "./display-settings";
 import { hostColorValue } from "./group-editor";
 import { type MessageKey, type Translate, useT } from "./i18n";
+import { useEscapeKey } from "./web";
 
 const FIELD_LABELS: Record<RowField, MessageKey> = {
   branch: "fields.branch",
@@ -73,11 +73,6 @@ const SORT_OPTIONS: readonly Option<SortOrder>[] = [
 type OrderValue = SortOrder | "manual";
 const ORDER_OPTIONS: readonly Option<OrderValue>[] = [...SORT_OPTIONS, { label: "options.manual", value: "manual" }];
 
-const SEARCH_BAR_OPTIONS: readonly Option<SearchBar>[] = [
-  { label: "options.off", value: "off" },
-  { label: "options.searchPaseo", value: "paseo" },
-  { label: "options.searchSidebarPlus", value: "field" },
-];
 const TEXT_SIZE_OPTIONS: readonly Option<TextSize>[] = [
   { label: "options.small", value: "small" },
   { label: "options.default", value: "default" },
@@ -687,16 +682,19 @@ function HeaderButton({
   children(color: string): ReactNode;
 }) {
   const [hovered, setHovered] = useState(false);
-  /** Set once the pointer has rested on the button: the tooltip waits, the hover fill does not. */
+  const [focused, setFocused] = useState(false);
+  /** Set once the pointer or keyboard focus has rested on the button: the tooltip waits, the fill does not. */
   const [tipShown, setTipShown] = useState(false);
+  const resting = hovered || focused;
   useEffect(() => {
-    if (!hovered) {
+    if (!resting) {
       setTipShown(false);
       return;
     }
     const timer = setTimeout(() => setTipShown(true), TOOLTIP_DELAY);
     return () => clearTimeout(timer);
-  }, [hovered]);
+  }, [resting]);
+  useEscapeKey(tipShown, () => setTipShown(false));
   return (
     <View style={{ position: "relative" }}>
       <Pressable
@@ -708,16 +706,18 @@ function HeaderButton({
         }}
         onHoverIn={() => setHovered(true)}
         onHoverOut={() => setHovered(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         style={({ pressed }) => ({
           width: 28,
           height: 28,
           borderRadius: 6,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: active || pressed || hovered ? theme.colors.surface2 : "transparent",
+          backgroundColor: active || pressed || resting ? theme.colors.surface2 : "transparent",
         })}
       >
-        {children(active ? theme.colors.accent : hovered ? theme.colors.foreground : theme.colors.foregroundMuted)}
+        {children(active ? theme.colors.accent : resting ? theme.colors.foreground : theme.colors.foregroundMuted)}
       </Pressable>
       {tipShown ? (
         // Anchored to the button's right edge, so a tooltip on the last button cannot leave the sidebar.
@@ -752,7 +752,6 @@ export function ViewOptionsHeader({
   filters,
   filterOptions,
   onNewGroup,
-  onNewWorkspace,
   search,
   rightInset = 0,
   collapseByDefault,
@@ -766,8 +765,6 @@ export function ViewOptionsHeader({
   filters: Filters;
   filterOptions: FilterOptions;
   onNewGroup(): void;
-  /** Opens Paseo's New workspace screen for the open workspace's project; null hides the button. */
-  onNewWorkspace: (() => void) | null;
   /** The search field, shown in place of a title, left of the header buttons; null hides it. */
   search: ReactNode;
   /** The list's scrollbar gutter: keeps the header buttons in line with the list's + and ⋯ buttons. */
@@ -800,15 +797,9 @@ export function ViewOptionsHeader({
   const showHostFilter = hosts.length > 1;
   const showProjectFilter = filterOptions.projects.length > 1;
   const showLabelFilter = filterOptions.labels.length > 0 || storedFilters.labels.length > 0;
-  const showFilters = showHostFilter || showProjectFilter || showLabelFilter;
-  /** The filter button opens the preferences on the first filter that can narrow the list. */
-  const openFilters = () => {
-    setExpandedFilter(showHostFilter ? "hosts" : showProjectFilter ? "projects" : "labels");
-    setOpen(true);
-  };
   const newGroup = (
     <HeaderButton label={t("common.newGroup")} onPress={onNewGroup} theme={theme}>
-      {(color) => <Icon name="FolderPlus" size={16} color={color} />}
+      {(color) => <Icon name="ListPlus" size={16} color={color} />}
     </HeaderButton>
   );
   return (
@@ -854,26 +845,45 @@ export function ViewOptionsHeader({
           >
             {(color) => <Icon name={allCollapsed ? "UnfoldVertical" : "FoldVertical"} size={16} color={color} />}
           </HeaderButton>
-          {showFilters ? (
-            <HeaderButton
-              label={t("options.filter")}
-              active={hasActiveFilters(filters)}
-              onPress={openFilters}
-              theme={theme}
-            >
-              {(color) => <Icon name="ListFilter" size={16} color={color} />}
-            </HeaderButton>
-          ) : null}
           <HeaderButton label={t("options.preferences")} onPress={() => setOpen(true)} theme={theme}>
             {(color) => <SlidersIcon color={color} />}
           </HeaderButton>
-          {onNewWorkspace ? (
-            <HeaderButton label={t("common.newWorkspace")} onPress={onNewWorkspace} theme={theme}>
-              {(color) => <Icon name="Plus" size={16} color={color} />}
-            </HeaderButton>
-          ) : null}
         </View>
       </View>
+      {hasActiveFilters(filters) ? (
+        // Explains why rows are missing and clears them in one press; the filters themselves stay in preferences.
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 8,
+            paddingLeft: 8,
+            paddingRight: 8 + rightInset,
+            paddingVertical: 4,
+            borderBottomWidth: 1,
+            borderBottomColor: theme.colors.border,
+          }}
+        >
+          <Icon name="ListFilter" color={theme.colors.foregroundMuted} size={14} />
+          <Text
+            numberOfLines={1}
+            style={{ flex: 1, minWidth: 0, color: theme.colors.foreground, fontSize: 12 }}
+          >
+            {t("filter.active", {
+              summary: [
+                filters.hosts.length > 0 ? t("filter.kindHosts", { count: filters.hosts.length }) : null,
+                filters.projects.length > 0 ? t("filter.kindProjects", { count: filters.projects.length }) : null,
+                filters.labels.length > 0 ? t("filter.kindLabels", { count: filters.labels.length }) : null,
+              ]
+                .filter(Boolean)
+                .join(", "),
+            })}
+          </Text>
+          <HeaderButton label={t("filter.clearAll")} onPress={() => void clearFilters()} theme={theme}>
+            {(color) => <Icon name="X" size={14} color={color} />}
+          </HeaderButton>
+        </View>
+      ) : null}
       <Modal title={t("options.preferences")} open={open} onOpenChange={setOpen}>
         <Modal.Content contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 16, gap: 16 }}>
           <View>
@@ -1071,16 +1081,13 @@ export function ViewOptionsHeader({
                 disabled={disabled}
                 theme={theme}
               />
-              <OptionRow label={t("options.searchBar")} theme={theme}>
-                <Segmented
-                  label={t("options.searchBar")}
-                  options={SEARCH_BAR_OPTIONS}
-                  value={settings.searchBar}
-                  onChange={(value) => void setOption("searchBar", value)}
-                  disabled={disabled}
-                  theme={theme}
-                />
-              </OptionRow>
+              <SwitchRow
+                label={t("options.searchField")}
+                value={settings.showSearchField}
+                onChange={(value) => void setOption("showSearchField", value)}
+                disabled={disabled}
+                theme={theme}
+              />
               <SwitchRow
                 label={t("options.showLastActivity")}
                 value={settings.showLastActivity}
@@ -1102,7 +1109,12 @@ export function ViewOptionsHeader({
                   label={t("options.order")}
                   options={orderOptions}
                   value={orderValue}
-                  onChange={(value) => void setOrder(value)}
+                  onChange={(value) => {
+                    // Outside project grouping the row offers sorts only, and picking one must leave
+                    // Manual alone, or switching back finds the dragged order switched off.
+                    if (settings.grouping === "project") void setOrder(value);
+                    else if (value !== "manual") void setOption("sort", value);
+                  }}
                   disabled={disabled || settings.grouping === "status"}
                   width={ORDER_SEGMENTED_WIDTH}
                   theme={theme}

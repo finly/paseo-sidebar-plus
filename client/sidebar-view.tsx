@@ -1,7 +1,7 @@
 import type { PluginWorkspaceSnapshot, WorkspaceIndicator } from "@getpaseo/plugin";
 import type { PluginSidebarViewProps } from "@getpaseo/plugin/client";
 import { type WorkspaceRef, useHosts, useProjects, useWorkspaces } from "@getpaseo/plugin/client";
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@getpaseo/plugin/client/ui";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { type DisplaySettings, LIST_INSET, type SortOrder, densityMetrics, displaySettings } from "../shared/display-settings";
@@ -53,7 +53,7 @@ import { type FilterOptions, ViewOptionsHeader } from "./view-options";
 import { WorkspaceActionsModal } from "./workspace-actions";
 import { WorkspaceDescriptorFeed } from "./workspace-descriptors";
 import { WorkspaceRow } from "./workspace-row";
-import { PaseoSearchBar, SearchBox } from "./search-box";
+import { SearchBox } from "./search-box";
 import { type JumpTracker, JumpPills, useJumpToRow } from "./jump-to-active";
 import { useSectionReveal } from "./reveal";
 import { useWorkspaceActivity } from "./workspace-activity";
@@ -623,6 +623,10 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
   const [query, setQuery] = useState("");
   const search = normalizeQuery(query);
   const searching = search !== "";
+  // Hiding the field drops its query, or the list stays filtered with no field left to clear it.
+  useEffect(() => {
+    if (!settings.showSearchField) setQuery("");
+  }, [settings.showSearchField]);
   /** undefined: editor closed; null: creating; a group: editing it. */
   const [editing, setEditing] = useState<Group | null | undefined>(undefined);
   /** When creating (`editing` null): the top-level group the new group goes under, or null for a top-level group. */
@@ -966,15 +970,25 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
   );
   const activeSpot = spotOf(activeKey);
   /** Every section the list shows now, for the header's collapse-all button. */
-  const shownTargets = useMemo(
-    () => ({
-      groups: visibleGroups.map((group) => group.id),
+  const shownTargets = useMemo(() => {
+    const pinnedShowing = pinned.length > 0;
+    // Sections own their rows in label and status grouping, so a bulk action there leaves the
+    // projects' own fold state alone: switching back to project grouping must look unchanged.
+    if (grouping !== "project")
+      return {
+        groups: [],
+        projects: [],
+        sections: flatSections.map((section) => section.key),
+        pinned: pinnedShowing,
+      };
+    return {
+      // Subgroups too: expanding a group must not leave a folded subgroup inside it.
+      groups: visibleGroups.flatMap((group) => [group.id, ...subgroupsOf(groupsDoc, group.id).map((subgroup) => subgroup.id)]),
       projects: projects.map((project) => String(project.key)),
-      sections: flatSections.map((section) => section.key),
-      pinned: pinned.length > 0,
-    }),
-    [visibleGroups, projects, flatSections, pinned],
-  );
+      sections: [],
+      pinned: pinnedShowing,
+    };
+  }, [grouping, visibleGroups, groupsDoc, projects, flatSections, pinned]);
   /**
    * What the list draws at its top level: groups and ungrouped projects, or status and label sections.
    * Folded groups hide their projects, so those do not decide whether everything on screen is folded.
@@ -1069,12 +1083,6 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
   const allProjects = useProjects();
   /** Workspace groups are keyed by the project ref key. */
   const projectRefs = useMemo(() => new Map(allProjects.map((reference) => [reference.key, reference])), [allProjects]);
-  /** The open workspace's project, so the header's plus can start Paseo's New workspace flow there. */
-  const activeProjectRef = useMemo(() => {
-    if (!activeKey) return null;
-    const project = unfiltered.find((entry) => entry.items.some((reference) => reference.key === activeKey));
-    return project ? (projectRefs.get(String(project.key)) ?? null) : null;
-  }, [activeKey, unfiltered, projectRefs]);
   const metrics = useMemo(() => densityMetrics(settings), [settings]);
   const hostLabel = (hostId: string) => hostLabels.get(hostId) ?? hostId;
   const renderProject = (
@@ -1306,14 +1314,7 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
           filters={filters}
           filterOptions={{ projects: projectOptions, labels: labelOptions }}
           onNewGroup={() => newGroup()}
-          onNewWorkspace={activeProjectRef ? () => navigation.openProject(activeProjectRef) : null}
-          search={
-            settings.searchBar === "paseo" ? (
-              <PaseoSearchBar theme={theme} />
-            ) : settings.searchBar === "field" ? (
-              <SearchBox value={query} onChange={setQuery} theme={theme} />
-            ) : null
-          }
+          search={settings.showSearchField ? <SearchBox value={query} onChange={setQuery} theme={theme} /> : null}
           rightInset={scrollbarGutter}
           collapseByDefault={collapse.collapsedByDefault}
           onCollapseByDefaultChange={(value) => {

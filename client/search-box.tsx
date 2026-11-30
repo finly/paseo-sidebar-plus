@@ -3,50 +3,6 @@ import { Icon, TextInput } from "@getpaseo/plugin/client/ui";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useT } from "./i18n";
-import { openPaseoSearch } from "./web";
-
-/**
- * A bar shaped like a search field that stands for Paseo's own search: it fires the same shortcut the
- * sidebar's Search row does, and shows the shortcut instead of a caret.
- */
-export function PaseoSearchBar({ theme }: { theme: PluginSidebarViewProps["theme"] }) {
-  const t = useT();
-  const [hovered, setHovered] = useState(false);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t("search.a11y")}
-      onPress={() => {
-        setHovered(false);
-        openPaseoSearch();
-      }}
-      onHoverIn={() => setHovered(true)}
-      onHoverOut={() => setHovered(false)}
-      style={{
-        flex: 1,
-        minWidth: 0,
-        // A press, not a caret: this bar opens Paseo's search instead of editing text.
-        cursor: "pointer",
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 6,
-        height: 28,
-        paddingLeft: 8,
-        paddingRight: 8,
-        borderRadius: 6,
-        borderWidth: 1,
-        borderColor: hovered ? theme.colors.foregroundMuted : theme.colors.border,
-        backgroundColor: hovered ? theme.colors.surface2 : theme.colors.surface1,
-      }}
-    >
-      <Icon name="Search" color={theme.colors.foregroundMuted} size={14} />
-      <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, color: theme.colors.foregroundMuted, fontSize: 13 }}>
-        {t("search.palettePlaceholder")}
-      </Text>
-      <Text style={{ color: theme.colors.foregroundMuted, fontSize: 11 }}>{t("search.shortcut")}</Text>
-    </Pressable>
-  );
-}
 
 /** Search field in the view header: search icon, query input, and a Clear button while a query is typed. Fills the free width. */
 export function SearchBox({
