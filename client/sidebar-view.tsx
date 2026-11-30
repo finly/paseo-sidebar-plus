@@ -1130,6 +1130,12 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
   const allProjects = useProjects();
   /** Workspace groups are keyed by the project ref key. */
   const projectRefs = useMemo(() => new Map(allProjects.map((reference) => [reference.key, reference])), [allProjects]);
+  /** The open workspace's project, so the header's plus can start Paseo's New workspace flow there. */
+  const activeProjectRef = useMemo(() => {
+    if (!activeKey) return null;
+    const project = unfiltered.find((entry) => entry.items.some((reference) => reference.key === activeKey));
+    return project ? (projectRefs.get(String(project.key)) ?? null) : null;
+  }, [activeKey, unfiltered, projectRefs]);
   const metrics = useMemo(() => densityMetrics(settings), [settings]);
   const hostLabel = (hostId: string) => hostLabels.get(hostId) ?? hostId;
   const renderProject = (
@@ -1371,6 +1377,7 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
           filters={filters}
           filterOptions={{ projects: projectOptions, labels: labelOptions }}
           onNewGroup={() => newGroup()}
+          onNewWorkspace={activeProjectRef ? () => navigation.openProject(activeProjectRef) : null}
           search={<SearchBox value={query} onChange={setQuery} theme={theme} />}
           rightInset={scrollbarGutter}
           collapseByDefault={collapse.collapsedByDefault}

@@ -753,6 +753,7 @@ export function ViewOptionsHeader({
   filters,
   filterOptions,
   onNewGroup,
+  onNewWorkspace,
   search,
   rightInset = 0,
   collapseByDefault,
@@ -767,6 +768,8 @@ export function ViewOptionsHeader({
   filters: Filters;
   filterOptions: FilterOptions;
   onNewGroup(): void;
+  /** Opens Paseo's New workspace screen for the open workspace's project; null hides the button. */
+  onNewWorkspace: (() => void) | null;
   /** The search field, shown in place of a title, left of the header buttons. */
   search: ReactNode;
   /** The list's scrollbar gutter: keeps the header buttons in line with the list's + and ⋯ buttons. */
@@ -829,6 +832,11 @@ export function ViewOptionsHeader({
       >
         {search}
         <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+          {onNewWorkspace ? (
+            <HeaderButton label={t("common.newWorkspace")} onPress={onNewWorkspace} theme={theme}>
+              {(color) => <Icon name="Plus" size={16} color={color} />}
+            </HeaderButton>
+          ) : null}
           {/* Groups only exist in project grouping. */}
           {settings.grouping === "project" ? newGroup : null}
           {onJumpToActive ? (
