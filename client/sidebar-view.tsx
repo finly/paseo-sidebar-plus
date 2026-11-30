@@ -1390,7 +1390,6 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
             reveal.resetAll();
             void collapseControls.setAllCollapsed(shownTargets, value);
           }}
-          onJumpToActive={activeSpot ? () => jumpTo(jump, activeCollapsed) : null}
         />
         <View ref={viewportRef} collapsable={false} style={{ flex: 1 }}>
           <ScrollView

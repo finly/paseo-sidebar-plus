@@ -760,7 +760,6 @@ export function ViewOptionsHeader({
   onCollapseByDefaultChange,
   allCollapsed,
   onSetAllCollapsed,
-  onJumpToActive,
 }: {
   theme: PluginTheme;
   settings: DisplaySettings;
@@ -781,8 +780,6 @@ export function ViewOptionsHeader({
   allCollapsed: boolean;
   /** Folds or unfolds every section the list shows now, after `allCollapsed`. */
   onSetAllCollapsed(value: boolean): void;
-  /** Scrolls the open workspace into view; null hides the button while no workspace is open. */
-  onJumpToActive: (() => void) | null;
 }) {
   const t = useT();
   const [expandedFilter, setExpandedFilter] = useState<FilterKind | null>(null);
@@ -812,7 +809,7 @@ export function ViewOptionsHeader({
   };
   const newGroup = (
     <HeaderButton label={t("common.newGroup")} onPress={onNewGroup} theme={theme}>
-      {(color) => <Icon name="ListPlus" size={16} color={color} />}
+      {(color) => <Icon name="FolderPlus" size={16} color={color} />}
     </HeaderButton>
   );
   return (
@@ -832,25 +829,15 @@ export function ViewOptionsHeader({
       >
         {search}
         <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-          {onNewWorkspace ? (
-            <HeaderButton label={t("common.newWorkspace")} onPress={onNewWorkspace} theme={theme}>
-              {(color) => <Icon name="Plus" size={16} color={color} />}
-            </HeaderButton>
-          ) : null}
           {/* Groups only exist in project grouping. */}
           {settings.grouping === "project" ? newGroup : null}
-          {onJumpToActive ? (
-            <HeaderButton label={t("jump.a11y")} onPress={onJumpToActive} theme={theme}>
-              {(color) => <Icon name="LocateFixed" size={16} color={color} />}
-            </HeaderButton>
-          ) : null}
           <HeaderButton
             label={t(allCollapsed ? "a11y.expandAll" : "a11y.collapseAll")}
             active={allCollapsed}
             onPress={() => onSetAllCollapsed(!allCollapsed)}
             theme={theme}
           >
-            {(color) => <Icon name={allCollapsed ? "ChevronsUpDown" : "ChevronsDownUp"} size={16} color={color} />}
+            {(color) => <Icon name={allCollapsed ? "UnfoldVertical" : "FoldVertical"} size={16} color={color} />}
           </HeaderButton>
           {showFilters ? (
             <HeaderButton
@@ -865,6 +852,11 @@ export function ViewOptionsHeader({
           <HeaderButton label={t("options.preferences")} onPress={() => setOpen(true)} theme={theme}>
             {(color) => <SlidersIcon color={color} />}
           </HeaderButton>
+          {onNewWorkspace ? (
+            <HeaderButton label={t("common.newWorkspace")} onPress={onNewWorkspace} theme={theme}>
+              {(color) => <Icon name="Plus" size={16} color={color} />}
+            </HeaderButton>
+          ) : null}
         </View>
       </View>
       <Modal title={t("options.preferences")} open={open} onOpenChange={setOpen}>
