@@ -219,9 +219,6 @@
     "showLastActivity": "Show last activity",
     "manualOrder": "Manual order",
     "openTopWorkspace": "Open top workspace",
-    "oneClick": "One click",
-    "doubleClick": "Double click",
-    "expandOnOpenTop": "Expand project on open",
     "sort": "Sort",
     "checks": "Checks",
     "rowTitle": "Row title",
@@ -251,7 +248,8 @@
     "roomy": "Roomy",
     "collapseByDefault": "Collapse sections by default",
     "sectionRows": "Rows per section",
-    "sectionAge": "Hide older than (days)"
+    "sectionAge": "Hide older than (days)",
+    "on": "On"
   },
   "bulkArchive": {
     "title": "Archive workspaces in {{name}}",

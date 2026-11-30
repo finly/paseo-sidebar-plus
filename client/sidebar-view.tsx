@@ -1,7 +1,7 @@
 import type { PluginWorkspaceSnapshot, WorkspaceIndicator } from "@getpaseo/plugin";
 import type { PluginSidebarViewProps } from "@getpaseo/plugin/client";
 import { type WorkspaceRef, useHosts, useProjects, useWorkspaces } from "@getpaseo/plugin/client";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 import { Icon } from "@getpaseo/plugin/client/ui";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { type DisplaySettings, LIST_INSET, type ProjectClickAction, type SortOrder, densityMetrics, displaySettings } from "../shared/display-settings";
@@ -148,8 +148,6 @@ const byPinnedAt = (a: Snapshot, b: Snapshot) => byTimeDesc(a.pinnedAt, b.pinned
 const SHOW_ACTIONS_ALWAYS = true;
 /** Gap between a heading's chevron and the next element. */
 const HEADING_GAP = 6;
-/** Window in which a second press on a project header counts as a double click. */
-const DOUBLE_PRESS_MS = 250;
 /** Stacking of stuck headings: a group (or Pinned, or a section) heading covers a project heading sliding under it. */
 const STICKY_SECTION_Z = 3;
 const STICKY_PROJECT_Z = 2;
@@ -273,77 +271,15 @@ function ProjectHeader({
   const showActions = SHOW_ACTIONS_ALWAYS || hovered || buttonHovered;
   /** Nothing to open (empty project or all rows pinned) falls back to plain toggling, chevron included. */
   const openMode = onOpenTop ? openTopMode : "off";
-  /** The press that started the waiting single click and its timer; two presses inside the window open instead. */
-  const lastPressAt = useRef(0);
-  const pendingToggle = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const clearPending = () => {
-    if (pendingToggle.current === null) return;
-    clearTimeout(pendingToggle.current);
-    pendingToggle.current = null;
-  };
-  useEffect(() => () => clearPending(), [openMode]);
-  const handlePress = () => {
-    if (openMode === "off") {
-      onToggle();
-      return;
-    }
-    if (openMode === "single") {
-      onOpenTop?.();
-      return;
-    }
-    const now = Date.now();
-    if (pendingToggle.current !== null && now - lastPressAt.current <= DOUBLE_PRESS_MS) {
-      clearPending();
-      lastPressAt.current = 0;
-      onOpenTop?.();
-      return;
-    }
-    lastPressAt.current = now;
-    clearPending();
-    pendingToggle.current = setTimeout(() => {
-      pendingToggle.current = null;
-      lastPressAt.current = 0;
-      onToggle();
-    }, DOUBLE_PRESS_MS);
-  };
   const headerLabel =
     openMode === "single"
       ? t("a11y.openTopWorkspaceIn", { name: title })
       : t(collapsed ? "a11y.expandProject" : "a11y.collapseProject", { name: title });
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={headerLabel}
-      accessibilityState={openMode === "single" ? undefined : { expanded: !collapsed }}
-      onHoverIn={() => setHovered(true)}
-      onHoverOut={() => setHovered(false)}
-      onPress={handlePress}
-      {...pressProps}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: HEADING_GAP,
-        paddingLeft: HEADING_INSET,
-        paddingRight: 8,
-        paddingTop: tight ? 4 : 16,
-        paddingBottom: 4,
-      }}
-    >
-      {openMode === "single" ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t(collapsed ? "a11y.expandProject" : "a11y.collapseProject", { name: title })}
-          accessibilityState={{ expanded: !collapsed }}
-          onPress={onToggle}
-          onLongPress={pressProps?.onLongPress}
-          delayLongPress={pressProps?.delayLongPress}
-          hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-        >
-          <Icon name={collapsed ? "ChevronRight" : "ChevronDown"} color={theme.colors.foregroundMuted} size={fontSize} />
-        </Pressable>
-      ) : (
-        <Icon name={collapsed ? "ChevronRight" : "ChevronDown"} color={theme.colors.foregroundMuted} size={fontSize} />
-      )}
+  const foldLabel = t(collapsed ? "a11y.expandProject" : "a11y.collapseProject", { name: title });
+  const chevron = <Icon name={collapsed ? "ChevronRight" : "ChevronDown"} color={theme.colors.foregroundMuted} size={fontSize} />;
+  /** Everything after the chevron: mark, title, host tag, status dot, count, and the row's own buttons. */
+  const heading = (
+    <>
       <HeadingMark appearance={appearance} theme={theme} fontSize={fontSize} />
       <Text
         numberOfLines={1}
@@ -415,11 +351,65 @@ function ProjectHeader({
         onHoverChange={setButtonHovered}
         theme={theme}
       />
-    </Pressable>
+    </>
+  );
+  const rowStyle = {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: HEADING_GAP,
+    paddingLeft: HEADING_INSET,
+    paddingRight: 8,
+    paddingTop: tight ? 4 : 16,
+    paddingBottom: 4,
+  };
+  if (openMode === "off")
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={headerLabel}
+        accessibilityState={{ expanded: !collapsed }}
+        onHoverIn={() => setHovered(true)}
+        onHoverOut={() => setHovered(false)}
+        onPress={onToggle}
+        {...pressProps}
+        style={rowStyle}
+      >
+        {chevron}
+        {heading}
+      </Pressable>
+    );
+  // One click opens the top workspace, so folding needs its own control. The chevron is a sibling of
+  // the title rather than a child, or a screen reader reads the row as one element and folds nothing.
+  return (
+    <View style={rowStyle}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={foldLabel}
+        accessibilityState={{ expanded: !collapsed }}
+        onPress={onToggle}
+        onLongPress={pressProps?.onLongPress}
+        onPressOut={pressProps?.onPressOut}
+        delayLongPress={pressProps?.delayLongPress}
+        hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+        style={{ justifyContent: "center" }}
+      >
+        {chevron}
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={headerLabel}
+        onHoverIn={() => setHovered(true)}
+        onHoverOut={() => setHovered(false)}
+        onPress={() => onOpenTop?.()}
+        {...pressProps}
+        style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: HEADING_GAP }}
+      >
+        {heading}
+      </Pressable>
+    </View>
   );
 }
 
-/** Fills a project with no rows (for example, all its workspaces are pinned): a muted "New workspace" row. */
 function NewWorkspaceRow({
   onPress,
   theme,
@@ -1117,7 +1107,8 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
     const onOpenTop = topRef
       ? () => {
           navigation.openWorkspace(topRef);
-          if (settings.expandOnOpenTop && collapsed) void viewCollapse.expand({ projects: [key] });
+          // Always unfold: opening a row inside a folded project would hide what just opened.
+          if (collapsed) void viewCollapse.expand({ projects: [key] });
         }
       : null;
     const item: DragItem = { kind: "project", key, groupId };

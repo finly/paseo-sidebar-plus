@@ -71,8 +71,7 @@ const SORT_OPTIONS: readonly Option<SortOrder>[] = [
 
 const OPEN_TOP_OPTIONS: readonly Option<ProjectClickAction>[] = [
   { label: "options.off", value: "off" },
-  { label: "options.oneClick", value: "single" },
-  { label: "options.doubleClick", value: "double" },
+  { label: "options.on", value: "single" },
 ];
 
 const TEXT_SIZE_OPTIONS: readonly Option<TextSize>[] = [
@@ -971,15 +970,6 @@ export function ViewOptionsHeader({
                   theme={theme}
                 />
               </OptionRow>
-              <SwitchRow
-                label={t("options.expandOnOpenTop")}
-                value={settings.expandOnOpenTop}
-                onChange={(value) => void setOption("expandOnOpenTop", value)}
-                disabled={
-                  disabled || settings.grouping !== "project" || settings.openTopWorkspaceOn === "off"
-                }
-                theme={theme}
-              />
               {/* Manual order replaces the sort; it still places workspaces not yet dragged. Status sections sort by time in status, as in Paseo. */}
               <OptionRow label={t("options.sort")} theme={theme}>
                 <Segmented
