@@ -121,7 +121,7 @@ const placement = z.enum(FIELD_PLACEMENTS);
 export const displaySettings = defineSettings({
   id: "display",
   scope: "host",
-  version: 4,
+  version: 5,
   migrate: (values, fromVersion) => {
     if (typeof values !== "object" || values === null) return values;
     let next: Record<string, unknown> = { ...values };
@@ -164,6 +164,8 @@ export const displaySettings = defineSettings({
     showHosts: z.boolean().default(true),
     /** Host tag color per host, keyed by server id; unset hosts use the accent. */
     hostColors: z.record(z.string(), z.enum(HOST_COLORS)).default({}),
+    /** Keep the view's own search field; off leaves searching to Paseo's sidebar search. */
+    showSearchField: z.boolean().default(false),
     /** Show workspaces marked as background. */
     showBackground: z.boolean().default(false),
     /** Show the last activity time on the right of line 1. */

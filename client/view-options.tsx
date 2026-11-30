@@ -770,7 +770,7 @@ export function ViewOptionsHeader({
   onNewGroup(): void;
   /** Opens Paseo's New workspace screen for the open workspace's project; null hides the button. */
   onNewWorkspace: (() => void) | null;
-  /** The search field, shown in place of a title, left of the header buttons. */
+  /** The search field, shown in place of a title, left of the header buttons; null hides it. */
   search: ReactNode;
   /** The list's scrollbar gutter: keeps the header buttons in line with the list's + and ⋯ buttons. */
   rightInset?: number;
@@ -1061,6 +1061,13 @@ export function ViewOptionsHeader({
                 label={t("options.showBackground")}
                 value={settings.showBackground}
                 onChange={(value) => void setOption("showBackground", value)}
+                disabled={disabled}
+                theme={theme}
+              />
+              <SwitchRow
+                label={t("options.searchField")}
+                value={settings.showSearchField}
+                onChange={(value) => void setOption("showSearchField", value)}
                 disabled={disabled}
                 theme={theme}
               />

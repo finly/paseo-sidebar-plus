@@ -254,7 +254,8 @@
     "roomy": "Roomy",
     "collapseByDefault": "Collapse sections by default",
     "sectionRows": "Rows per section",
-    "sectionAge": "Hide older than (days)"
+    "sectionAge": "Hide older than (days)",
+    "searchField": "Search field"
   },
   "bulkArchive": {
     "title": "Archive workspaces in {{name}}",

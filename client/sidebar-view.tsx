@@ -1378,7 +1378,7 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
           filterOptions={{ projects: projectOptions, labels: labelOptions }}
           onNewGroup={() => newGroup()}
           onNewWorkspace={activeProjectRef ? () => navigation.openProject(activeProjectRef) : null}
-          search={<SearchBox value={query} onChange={setQuery} theme={theme} />}
+          search={settings.showSearchField ? <SearchBox value={query} onChange={setQuery} theme={theme} /> : null}
           rightInset={scrollbarGutter}
           collapseByDefault={collapse.collapsedByDefault}
           onCollapseByDefaultChange={(value) => {
