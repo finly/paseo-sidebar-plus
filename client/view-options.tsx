@@ -12,6 +12,7 @@ import {
   type ProjectClickAction,
   type RowField,
   type RowHeight,
+  type SearchBar,
   type SortOrder,
   type TextSize,
   type TitleSource,
@@ -77,6 +78,12 @@ const OPEN_TOP_OPTIONS: readonly Option<ProjectClickAction>[] = [
   { label: "options.off", value: "off" },
   { label: "options.oneClick", value: "single" },
   { label: "options.doubleClick", value: "double" },
+];
+
+const SEARCH_BAR_OPTIONS: readonly Option<SearchBar>[] = [
+  { label: "options.off", value: "off" },
+  { label: "options.searchPaseo", value: "paseo" },
+  { label: "options.searchSidebarPlus", value: "field" },
 ];
 
 const TEXT_SIZE_OPTIONS: readonly Option<TextSize>[] = [
@@ -1056,13 +1063,16 @@ export function ViewOptionsHeader({
                 disabled={disabled}
                 theme={theme}
               />
-              <SwitchRow
-                label={t("options.searchField")}
-                value={settings.showSearchField}
-                onChange={(value) => void setOption("showSearchField", value)}
-                disabled={disabled}
-                theme={theme}
-              />
+              <OptionRow label={t("options.searchBar")} theme={theme}>
+                <Segmented
+                  label={t("options.searchBar")}
+                  options={SEARCH_BAR_OPTIONS}
+                  value={settings.searchBar}
+                  onChange={(value) => void setOption("searchBar", value)}
+                  disabled={disabled}
+                  theme={theme}
+                />
+              </OptionRow>
               <SwitchRow
                 label={t("options.showLastActivity")}
                 value={settings.showLastActivity}

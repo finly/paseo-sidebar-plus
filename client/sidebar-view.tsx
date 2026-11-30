@@ -53,7 +53,7 @@ import { type FilterOptions, ViewOptionsHeader } from "./view-options";
 import { WorkspaceActionsModal } from "./workspace-actions";
 import { WorkspaceDescriptorFeed } from "./workspace-descriptors";
 import { WorkspaceRow } from "./workspace-row";
-import { SearchBox } from "./search-box";
+import { PaseoSearchBar, SearchBox } from "./search-box";
 import { type JumpTracker, JumpPills, useJumpToRow } from "./jump-to-active";
 import { useSectionReveal } from "./reveal";
 import { useWorkspaceActivity } from "./workspace-activity";
@@ -1378,7 +1378,13 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
           filterOptions={{ projects: projectOptions, labels: labelOptions }}
           onNewGroup={() => newGroup()}
           onNewWorkspace={activeProjectRef ? () => navigation.openProject(activeProjectRef) : null}
-          search={settings.showSearchField ? <SearchBox value={query} onChange={setQuery} theme={theme} /> : null}
+          search={
+            settings.searchBar === "paseo" ? (
+              <PaseoSearchBar theme={theme} />
+            ) : settings.searchBar === "field" ? (
+              <SearchBox value={query} onChange={setQuery} theme={theme} />
+            ) : null
+          }
           rightInset={scrollbarGutter}
           collapseByDefault={collapse.collapsedByDefault}
           onCollapseByDefaultChange={(value) => {

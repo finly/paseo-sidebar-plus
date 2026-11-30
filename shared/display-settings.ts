@@ -48,6 +48,10 @@ export type ChecksDisplay = (typeof CHECKS_DISPLAYS)[number];
 export const GROUPINGS = ["project", "status", "label"] as const;
 export type Grouping = (typeof GROUPINGS)[number];
 
+/** The view's search control: nothing, a bar standing for Paseo's search shortcut, or Sidebar+'s filter field. */
+export const SEARCH_BARS = ["off", "paseo", "field"] as const;
+export type SearchBar = (typeof SEARCH_BARS)[number];
+
 /** Workspace order within a project. */
 export const SORT_ORDERS = ["name", "lastActivity", "created"] as const;
 export type SortOrder = (typeof SORT_ORDERS)[number];
@@ -121,7 +125,7 @@ const placement = z.enum(FIELD_PLACEMENTS);
 export const displaySettings = defineSettings({
   id: "display",
   scope: "host",
-  version: 5,
+  version: 6,
   migrate: (values, fromVersion) => {
     if (typeof values !== "object" || values === null) return values;
     let next: Record<string, unknown> = { ...values };
@@ -134,6 +138,11 @@ export const displaySettings = defineSettings({
     if (fromVersion < 4) {
       const { headerLayout: _dropped, ...rest } = next;
       next = rest;
+    }
+    // Version 5 held a switch for the field; version 6 makes the search a three-way choice.
+    if (fromVersion < 6 && typeof next.showSearchField === "boolean") {
+      const { showSearchField, ...rest } = next;
+      next = { ...rest, searchBar: showSearchField ? "field" : "off" };
     }
     return next;
   },
@@ -164,8 +173,8 @@ export const displaySettings = defineSettings({
     showHosts: z.boolean().default(true),
     /** Host tag color per host, keyed by server id; unset hosts use the accent. */
     hostColors: z.record(z.string(), z.enum(HOST_COLORS)).default({}),
-    /** Keep the view's own search field; off leaves searching to Paseo's sidebar search. */
-    showSearchField: z.boolean().default(false),
+    /** Which search the view shows: none, a bar standing for Paseo's shortcut, or its own filter field. */
+    searchBar: z.enum(SEARCH_BARS).default("off"),
     /** Show workspaces marked as background. */
     showBackground: z.boolean().default(false),
     /** Show the last activity time on the right of line 1. */

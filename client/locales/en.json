@@ -22,7 +22,9 @@
   },
   "search": {
     "placeholder": "Search workspaces",
-    "clear": "Clear search"
+    "clear": "Clear search",
+    "a11y": "Open Paseo search",
+    "shortcut": "⌘K"
   },
   "jump": {
     "label": "Jump to current",
@@ -255,7 +257,9 @@
     "collapseByDefault": "Collapse sections by default",
     "sectionRows": "Rows per section",
     "sectionAge": "Hide older than (days)",
-    "searchField": "Search field"
+    "searchBar": "Search bar",
+    "searchPaseo": "Paseo",
+    "searchSidebarPlus": "Sidebar+"
   },
   "bulkArchive": {
     "title": "Archive workspaces in {{name}}",
