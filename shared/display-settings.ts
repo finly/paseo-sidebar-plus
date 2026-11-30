@@ -56,10 +56,6 @@ export type SearchBar = (typeof SEARCH_BARS)[number];
 export const SORT_ORDERS = ["name", "lastActivity", "created"] as const;
 export type SortOrder = (typeof SORT_ORDERS)[number];
 
-/** What clicking a project header does: toggle collapse, open the top workspace, or open it on a double click. */
-export const PROJECT_CLICK_ACTIONS = ["off", "single", "double"] as const;
-export type ProjectClickAction = (typeof PROJECT_CLICK_ACTIONS)[number];
-
 /** Density: text size, row height, and workspace indentation. "default" matches the dense layout. */
 export const TEXT_SIZES = ["small", "default", "large"] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
@@ -165,10 +161,6 @@ export const displaySettings = defineSettings({
     sort: z.enum(SORT_ORDERS).default("created").catch("created"),
     /** Drag workspaces into a saved order per project; workspaces not yet dragged keep their `sort` slot. */
     manualOrder: z.boolean().default(false),
-    /** Clicking a project header: "off" toggles collapse; "single" opens the top workspace (the chevron toggles); "double" toggles, a double click opens. */
-    openTopWorkspaceOn: z.enum(PROJECT_CLICK_ACTIONS).default("off"),
-    /** When a click opens the top workspace, also expand the project if it is collapsed. */
-    expandOnOpenTop: z.boolean().default(false),
     /** With projects on several hosts: split ungrouped projects by host and tag grouped projects with their host. */
     showHosts: z.boolean().default(true),
     /** Host tag color per host, keyed by server id; unset hosts use the accent. */
