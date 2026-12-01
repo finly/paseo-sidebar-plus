@@ -11,9 +11,10 @@ O Sidebar+ é uma visualização de barra lateral em que você cria grupos para 
 
 - **Grupos e subgrupos:** coloque projetos em grupos, com um nível de subgrupos, cada um com uma cor e um ícone ou emoji.
 - **Arrastar para organizar:** reordene grupos, subgrupos, projetos e workspaces fixados, ou arraste um projeto para outro grupo. Em telas sensíveis ao toque, mantenha pressionado primeiro.
-- **Recolher:** grupos e projetos recolhidos mostram uma contagem, e um ponto de status quando algo precisa de atenção ou está em execução.
+- **Recolher:** grupos e projetos recolhidos mostram uma contagem, e um ponto de status quando algo precisa de atenção ou está em execução. O botão Recolher tudo no cabeçalho recolhe ou expande todas as seções de uma vez.
+- **Abrir o primeiro espaço:** opcional. Um clique no nome de um projeto abre o primeiro workspace dele, e a seta recolhe o projeto.
 - **Agrupar por:** projeto, status ou rótulo.
-- **Ordenar:** por nome, última atividade ou data de criação, ou arraste os workspaces para uma ordem manual.
+- **Ordem:** por nome, última atividade ou data de criação, ou Manual para arrastar os workspaces para uma ordem salva. Em Manual, Espaços novos define onde ficam os que não foram arrastados.
 - **Limites:** mostre os poucos workspaces mais recentes por seção de projeto ou rótulo, e oculte os que estão sem uso há um número definido de dias. O restante fica atrás de uma linha Mostrar mais, a contagem do cabeçalho continua sendo a total, o workspace aberto sempre aparece, e a busca ou os filtros ignoram os limites.
 
 ## Linhas dos workspaces

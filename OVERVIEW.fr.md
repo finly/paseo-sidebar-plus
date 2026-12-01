@@ -11,9 +11,10 @@ Sidebar+ est une vue de barre latérale où vous créez des groupes pour vos pro
 
 - **Groupes et sous-groupes :** placez les projets dans des groupes, avec un niveau de sous-groupes, chacun avec une couleur et une icône ou un emoji.
 - **Glisser pour organiser :** réorganisez les groupes, les sous-groupes, les projets et les espaces de travail épinglés, ou faites glisser un projet vers un autre groupe. Sur écran tactile, appuyez longuement d’abord.
-- **Replier :** les groupes et projets repliés affichent un nombre, et un point de statut quand un travail demande votre attention ou est en cours.
+- **Replier :** les groupes et projets repliés affichent un nombre, et un point de statut quand un travail demande votre attention ou est en cours. Le bouton Tout replier de l’en-tête replie ou déplie toutes les sections d’un coup.
+- **Ouvrir le premier espace :** facultatif. Un clic sur le nom d’un projet ouvre son premier espace de travail, et le chevron replie le projet.
 - **Grouper par :** projet, statut ou libellé.
-- **Trier :** par nom, dernière activité ou date de création, ou faites glisser les espaces de travail dans un ordre manuel.
+- **Ordre :** par nom, dernière activité ou date de création, ou Manuel pour faire glisser les espaces de travail dans un ordre enregistré. En Manuel, Nouveaux espaces choisit où se placent ceux qui n’ont pas été déplacés.
 - **Limites :** affichez les quelques espaces de travail les plus récents par section de projet ou de libellé, et masquez ceux inactifs depuis un nombre de jours défini. Les autres restent derrière une ligne Afficher plus, le nombre dans l’en-tête reste le total, l’espace de travail ouvert s’affiche toujours, et la recherche ou les filtres ignorent les limites.
 
 ## Lignes des espaces de travail

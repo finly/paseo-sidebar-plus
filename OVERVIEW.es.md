@@ -11,9 +11,10 @@ Sidebar+ es una vista de barra lateral en la que creas grupos para tus proyectos
 
 - **Grupos y subgrupos:** pon los proyectos en grupos, con un nivel de subgrupos, cada uno con un color y un icono o emoji.
 - **Arrastrar para ordenar:** reordena grupos, subgrupos, proyectos y espacios de trabajo fijados, o arrastra un proyecto a otro grupo. En pantallas táctiles, mantén pulsado primero.
-- **Contraer:** los grupos y proyectos contraídos muestran un recuento, y un punto de estado cuando algo requiere atención o está en curso.
+- **Contraer:** los grupos y proyectos contraídos muestran un recuento, y un punto de estado cuando algo requiere atención o está en curso. El botón Contraer todo del encabezado contrae o expande todas las secciones a la vez.
+- **Abrir el primer espacio:** opcional. Un clic en el nombre de un proyecto abre su primer espacio de trabajo, y la flecha contrae el proyecto.
 - **Agrupar por:** proyecto, estado o etiqueta.
-- **Ordenar:** por nombre, última actividad o fecha de creación, o arrastra los espacios de trabajo en un orden manual.
+- **Orden:** por nombre, última actividad o fecha de creación, o Manual para arrastrar los espacios de trabajo a un orden guardado. En Manual, Espacios nuevos elige dónde quedan los que no se han arrastrado.
 - **Límites:** muestra los pocos espacios de trabajo más recientes de cada sección de proyecto o etiqueta, y oculta los que llevan sin tocarse un número de días fijado. El resto queda tras una fila Mostrar más, el recuento del encabezado sigue siendo el total, el espacio de trabajo abierto siempre se muestra, y la búsqueda o los filtros ignoran los límites.
 
 ## Filas de espacios de trabajo
