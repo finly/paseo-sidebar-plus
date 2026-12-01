@@ -20,7 +20,7 @@ Sidebar+ est une vue de barre latérale où vous créez des groupes pour vos pro
 ## Lignes des espaces de travail
 
 - **Statut :** en cours, saisie requise, attention, terminé ou échec.
-- **Ligne 1 :** le titre, et la dernière activité quand cette option est activée.
+- **Ligne 1 :** le titre, le nombre d’agents en cours (sous-agents compris) et la dernière activité, chacun quand son option est activée.
 - **Champs :** branche, projet, pull request, vérifications, stats de diff, services en cours et libellés. Placez chacun sur la ligne 2 ou la ligne 3, ou masquez-le. Les lignes épinglées gardent leur projet visible.
 - **Pull requests :** numéro et état, quand l’hôte les fournit. Appuyez sur une pull request avec un lien pour l’ouvrir dans votre navigateur.
 - **Services :** services en cours, avec les ports quand ils sont disponibles.

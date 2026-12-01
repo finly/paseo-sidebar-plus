@@ -115,7 +115,9 @@
     "option": "{{name}}：{{value}}",
     "filter": "{{name}} 筛选：{{value}}",
     "collapseAll": "折叠所有分区",
-    "expandAll": "展开所有分区"
+    "expandAll": "展开所有分区",
+    "runningAgents_one": "{{count}} 个代理正在运行",
+    "runningAgents_other": "{{count}} 个代理正在运行"
   },
   "pinned": {
     "title": "置顶",
@@ -224,6 +226,7 @@
     "hostColors": "主机颜色",
     "showBackground": "显示后台工作区",
     "showLastActivity": "显示最近活动",
+    "showRunningAgents": "显示运行中的代理",
     "order": "排序",
     "manual": "手动",
     "newWorkspaces": "新工作区",

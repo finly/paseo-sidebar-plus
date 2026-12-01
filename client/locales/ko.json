@@ -115,7 +115,9 @@
     "option": "{{name}}: {{value}}",
     "filter": "{{name}} 필터: {{value}}",
     "collapseAll": "모든 섹션 접기",
-    "expandAll": "모든 섹션 펼치기"
+    "expandAll": "모든 섹션 펼치기",
+    "runningAgents_one": "에이전트 {{count}}개 실행 중",
+    "runningAgents_other": "에이전트 {{count}}개 실행 중"
   },
   "pinned": {
     "title": "고정됨",
@@ -224,6 +226,7 @@
     "hostColors": "호스트 색상",
     "showBackground": "백그라운드 워크스페이스 표시",
     "showLastActivity": "최근 활동 표시",
+    "showRunningAgents": "실행 중인 에이전트 표시",
     "order": "순서",
     "manual": "수동",
     "newWorkspaces": "새 워크스페이스",

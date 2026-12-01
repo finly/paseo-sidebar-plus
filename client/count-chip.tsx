@@ -16,10 +16,27 @@ export function CountColumn({ count, theme, marginRight }: { count: number; them
   );
 }
 
-/** A heading's item count as a small rounded chip; grows sideways for longer numbers. */
-export function CountChip({ count, theme, marginRight }: { count: number; theme: PluginTheme; marginRight?: number }) {
+/**
+ * A heading's item count as a small rounded chip; grows sideways for longer numbers. With a color, the
+ * number takes the color over a faded fill of it (as the host tag), so the chip reads as a status.
+ */
+export function CountChip({
+  count,
+  theme,
+  marginRight,
+  color,
+  accessibilityLabel,
+}: {
+  count: number;
+  theme: PluginTheme;
+  marginRight?: number;
+  color?: string;
+  accessibilityLabel?: string;
+}) {
   return (
     <View
+      accessible={accessibilityLabel !== undefined}
+      accessibilityLabel={accessibilityLabel}
       style={{
         minWidth: CHIP_SIZE,
         height: CHIP_SIZE,
@@ -28,10 +45,15 @@ export function CountChip({ count, theme, marginRight }: { count: number; theme:
         borderRadius: 4,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: theme.colors.surface2,
+        overflow: "hidden",
+        backgroundColor: color ? "transparent" : theme.colors.surface2,
       }}
     >
-      <Text style={{ color: theme.colors.foregroundMuted, fontSize: 10, lineHeight: CHIP_SIZE, fontWeight: "600" }}>
+      {/* Faded fill: the color at low opacity, behind the number. */}
+      {color ? (
+        <View style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: color, opacity: 0.15 }} />
+      ) : null}
+      <Text style={{ color: color ?? theme.colors.foregroundMuted, fontSize: 10, lineHeight: CHIP_SIZE, fontWeight: "600" }}>
         {count}
       </Text>
     </View>

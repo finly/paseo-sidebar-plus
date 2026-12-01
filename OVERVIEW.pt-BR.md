@@ -20,7 +20,7 @@ O Sidebar+ é uma visualização de barra lateral em que você cria grupos para 
 ## Linhas dos workspaces
 
 - **Status:** executando, aguarda entrada, atenção, concluído ou com falha.
-- **Linha 1:** o título, e a última atividade quando essa opção está ativada.
+- **Linha 1:** o título, quantos agentes estão em execução (subagentes incluídos) e a última atividade, cada um quando sua opção está ativada.
 - **Campos:** branch, projeto, pull request, verificações, alterações, serviços em execução e rótulos. Coloque cada um na linha 2 ou na linha 3, ou oculte-o. Linhas fixadas sempre mostram o projeto.
 - **Pull requests:** número e estado, quando o host os fornece. Toque em um pull request com link para abri-lo no navegador.
 - **Serviços:** serviços em execução, com portas quando disponíveis.

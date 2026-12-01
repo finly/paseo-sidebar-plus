@@ -1109,6 +1109,13 @@ export function ViewOptionsHeader({
                 theme={theme}
               />
               <SwitchRow
+                label={t("options.showRunningAgents")}
+                value={settings.showRunningAgents}
+                onChange={(value) => void setOption("showRunningAgents", value)}
+                disabled={disabled}
+                theme={theme}
+              />
+              <SwitchRow
                 label={t("options.collapseByDefault")}
                 value={collapseByDefault}
                 onChange={onCollapseByDefaultChange}

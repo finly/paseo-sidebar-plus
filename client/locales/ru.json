@@ -119,7 +119,11 @@
     "option": "{{name}}: {{value}}",
     "filter": "Фильтр «{{name}}»: {{value}}",
     "collapseAll": "Свернуть все разделы",
-    "expandAll": "Развернуть все разделы"
+    "expandAll": "Развернуть все разделы",
+    "runningAgents_one": "Выполняется {{count}} агент",
+    "runningAgents_few": "Выполняются {{count}} агента",
+    "runningAgents_many": "Выполняются {{count}} агентов",
+    "runningAgents_other": "Выполняются {{count}} агента"
   },
   "pinned": {
     "title": "Закреплённые",
@@ -234,6 +238,7 @@
     "hostColors": "Цвета хостов",
     "showBackground": "Показывать фоновые области",
     "showLastActivity": "Показывать активность",
+    "showRunningAgents": "Показывать работающих агентов",
     "order": "Порядок",
     "manual": "Вручную",
     "newWorkspaces": "Новые области",

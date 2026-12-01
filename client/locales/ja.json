@@ -115,7 +115,9 @@
     "option": "{{name}}：{{value}}",
     "filter": "{{name}} フィルター：{{value}}",
     "collapseAll": "すべてのセクションを折りたたむ",
-    "expandAll": "すべてのセクションを展開"
+    "expandAll": "すべてのセクションを展開",
+    "runningAgents_one": "{{count}}件のエージェントが実行中",
+    "runningAgents_other": "{{count}}件のエージェントが実行中"
   },
   "pinned": {
     "title": "ピン留め",
@@ -224,6 +226,7 @@
     "hostColors": "ホストの色",
     "showBackground": "バックグラウンドのワークスペースを表示",
     "showLastActivity": "最終アクティビティを表示",
+    "showRunningAgents": "実行中のエージェントを表示",
     "order": "順序",
     "manual": "手動",
     "newWorkspaces": "新しいワークスペース",

@@ -20,7 +20,7 @@ Sidebar+ is a sidebar view where you create groups for your projects, or group w
 ## Workspace rows
 
 - **Status:** running, needs input, attention, done, or failed.
-- **Line 1:** the title, and last activity when that option is on.
+- **Line 1:** the title, how many agents are running (sub-agents included), and last activity, each when its option is on.
 - **Fields:** branch, project, pull request, checks, diff stats, running services, and labels. Put each on line 2 or line 3, or hide it. Pinned rows keep their project visible.
 - **Pull requests:** number and state, when the host has them. Press a pull request with a link to open it in your browser.
 - **Services:** running services, with ports when available.

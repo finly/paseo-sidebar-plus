@@ -115,7 +115,9 @@
     "option": "{{name}}: {{value}}",
     "filter": "{{name}} filter: {{value}}",
     "collapseAll": "Collapse all sections",
-    "expandAll": "Expand all sections"
+    "expandAll": "Expand all sections",
+    "runningAgents_one": "{{count}} agent running",
+    "runningAgents_other": "{{count}} agents running"
   },
   "pinned": {
     "title": "Pinned",
@@ -224,6 +226,7 @@
     "hostColors": "Host colors",
     "showBackground": "Show background workspaces",
     "showLastActivity": "Show last activity",
+    "showRunningAgents": "Show running agents",
     "order": "Order",
     "manual": "Manual",
     "newWorkspaces": "New workspaces",
