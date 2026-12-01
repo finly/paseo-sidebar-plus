@@ -1115,36 +1115,6 @@ export function ViewOptionsHeader({
                 disabled={disabled}
                 theme={theme}
               />
-              {/* Manual order replaces the visible sort but still uses the sort value for workspaces not yet dragged.
-                  Status sections sort by time in status, as in Paseo, so the whole row is disabled there. */}
-              <OptionRow label={t("options.order")} theme={theme}>
-                <Segmented
-                  label={t("options.order")}
-                  options={orderOptions}
-                  value={orderValue}
-                  onChange={(value) => {
-                    // Outside project grouping the row offers sorts only, and picking one must leave
-                    // Manual alone, or switching back finds the dragged order switched off.
-                    if (settings.grouping === "project") void setOrder(value);
-                    else if (value !== "manual") void setOption("sort", value);
-                  }}
-                  disabled={disabled || settings.grouping === "status"}
-                  width={ORDER_SEGMENTED_WIDTH}
-                  theme={theme}
-                />
-              </OptionRow>
-              {manualOrder ? (
-                <OptionRow small label={t("options.newWorkspaces")} theme={theme}>
-                  <Segmented
-                    label={t("options.newWorkspaces")}
-                    options={SORT_OPTIONS}
-                    value={settings.sort}
-                    onChange={(value) => void setOption("sort", value)}
-                    disabled={disabled}
-                    theme={theme}
-                  />
-                </OptionRow>
-              ) : null}
               {/* Project headers only: project grouping only. */}
               <OptionRow label={t("options.openTopWorkspace")} theme={theme}>
                 <Segmented
@@ -1186,6 +1156,36 @@ export function ViewOptionsHeader({
                   theme={theme}
                 />
               </OptionRow>
+              {/* Manual order replaces the visible sort but still uses the sort value for workspaces not yet dragged.
+                  Status sections sort by time in status, as in Paseo, so the whole row is disabled there. */}
+              <OptionRow label={t("options.order")} theme={theme}>
+                <Segmented
+                  label={t("options.order")}
+                  options={orderOptions}
+                  value={orderValue}
+                  onChange={(value) => {
+                    // Outside project grouping the row offers sorts only, and picking one must leave
+                    // Manual alone, or switching back finds the dragged order switched off.
+                    if (settings.grouping === "project") void setOrder(value);
+                    else if (value !== "manual") void setOption("sort", value);
+                  }}
+                  disabled={disabled || settings.grouping === "status"}
+                  width={ORDER_SEGMENTED_WIDTH}
+                  theme={theme}
+                />
+              </OptionRow>
+              {manualOrder ? (
+                <OptionRow small label={t("options.newWorkspaces")} theme={theme}>
+                  <Segmented
+                    label={t("options.newWorkspaces")}
+                    options={SORT_OPTIONS}
+                    value={settings.sort}
+                    onChange={(value) => void setOption("sort", value)}
+                    disabled={disabled}
+                    theme={theme}
+                  />
+                </OptionRow>
+              ) : null}
               {/* Section caps: project and label sections only; status sections are already time buckets. */}
               <NumberRow
                 label={t("options.sectionRows")}
