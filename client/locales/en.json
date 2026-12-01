@@ -102,6 +102,7 @@
     "groupActions": "Group {{name}} actions",
     "expandProject": "Expand project {{name}}",
     "collapseProject": "Collapse project {{name}}",
+    "openTopWorkspaceIn": "Open top workspace in {{name}}",
     "newWorkspaceIn": "New workspace in {{name}}",
     "projectActions": "Project {{name}} actions",
     "expandPinned": "Expand pinned workspaces",
@@ -232,6 +233,7 @@
     "order": "Order",
     "manual": "Manual",
     "newWorkspaces": "New workspaces",
+    "openTopWorkspace": "Open top workspace",
     "checks": "Checks",
     "rowTitle": "Row title",
     "groupBy": "Group by",
@@ -261,7 +263,8 @@
     "collapseByDefault": "Collapse sections by default",
     "sectionRows": "Rows per section",
     "sectionAge": "Hide older than (days)",
-    "searchField": "Search field"
+    "searchField": "Search field",
+    "on": "On"
   },
   "bulkArchive": {
     "title": "Archive workspaces in {{name}}",

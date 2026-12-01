@@ -4,7 +4,7 @@ import { type WorkspaceRef, useHosts, useProjects, useWorkspaces } from "@getpas
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@getpaseo/plugin/client/ui";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
-import { type DisplaySettings, LIST_INSET, type SortOrder, densityMetrics, displaySettings } from "../shared/display-settings";
+import { type DisplaySettings, LIST_INSET, type ProjectClickAction, type SortOrder, densityMetrics, displaySettings } from "../shared/display-settings";
 import {
   type Filters,
   hasActiveFilters,
@@ -227,6 +227,8 @@ function ProjectHeader({
   status,
   tight,
   onToggle,
+  openTopMode,
+  onOpenTop,
   onNewWorkspace,
   onMenu,
   pressProps,
@@ -250,6 +252,10 @@ function ProjectHeader({
   /** Shown while collapsed: the most urgent workspace status in the project. */
   status: WorkspaceIndicator | null;
   onToggle(): void;
+  /** "off" toggles collapse on a click; "single" opens the top workspace; "double" opens it on a double click. */
+  openTopMode: ProjectClickAction;
+  /** Opens the project's top workspace; null when there is nothing to open, which falls back to "off". */
+  onOpenTop: (() => void) | null;
   /** Starts Paseo's new workspace flow for the project; null hides the + button. */
   onNewWorkspace: (() => void) | null;
   onMenu(): void;
@@ -263,26 +269,17 @@ function ProjectHeader({
   const [hovered, setHovered] = useState(false);
   const [buttonHovered, setButtonHovered] = useState(false);
   const showActions = SHOW_ACTIONS_ALWAYS || hovered || buttonHovered;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t(collapsed ? "a11y.expandProject" : "a11y.collapseProject", { name: title })}
-      accessibilityState={{ expanded: !collapsed }}
-      onHoverIn={() => setHovered(true)}
-      onHoverOut={() => setHovered(false)}
-      onPress={onToggle}
-      {...pressProps}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: HEADING_GAP,
-        paddingLeft: HEADING_INSET,
-        paddingRight: 8,
-        paddingTop: tight ? 4 : 16,
-        paddingBottom: 4,
-      }}
-    >
-      <Icon name={collapsed ? "ChevronRight" : "ChevronDown"} color={theme.colors.foregroundMuted} size={fontSize} />
+  /** Nothing to open (empty project or all rows pinned) falls back to plain toggling, chevron included. */
+  const openMode = onOpenTop ? openTopMode : "off";
+  const headerLabel =
+    openMode === "single"
+      ? t("a11y.openTopWorkspaceIn", { name: title })
+      : t(collapsed ? "a11y.expandProject" : "a11y.collapseProject", { name: title });
+  const foldLabel = t(collapsed ? "a11y.expandProject" : "a11y.collapseProject", { name: title });
+  const chevron = <Icon name={collapsed ? "ChevronRight" : "ChevronDown"} color={theme.colors.foregroundMuted} size={fontSize} />;
+  /** Everything after the chevron: mark, title, host tag, status dot, count, and the row's own buttons. */
+  const heading = (
+    <>
       <HeadingMark appearance={appearance} theme={theme} fontSize={fontSize} />
       <Text
         numberOfLines={1}
@@ -354,11 +351,65 @@ function ProjectHeader({
         onHoverChange={setButtonHovered}
         theme={theme}
       />
-    </Pressable>
+    </>
+  );
+  const rowStyle = {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: HEADING_GAP,
+    paddingLeft: HEADING_INSET,
+    paddingRight: 8,
+    paddingTop: tight ? 4 : 16,
+    paddingBottom: 4,
+  };
+  if (openMode === "off")
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={headerLabel}
+        accessibilityState={{ expanded: !collapsed }}
+        onHoverIn={() => setHovered(true)}
+        onHoverOut={() => setHovered(false)}
+        onPress={onToggle}
+        {...pressProps}
+        style={rowStyle}
+      >
+        {chevron}
+        {heading}
+      </Pressable>
+    );
+  // One click opens the top workspace, so folding needs its own control. The chevron is a sibling of
+  // the title rather than a child, or a screen reader reads the row as one element and folds nothing.
+  return (
+    <View style={rowStyle}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={foldLabel}
+        accessibilityState={{ expanded: !collapsed }}
+        onPress={onToggle}
+        onLongPress={pressProps?.onLongPress}
+        onPressOut={pressProps?.onPressOut}
+        delayLongPress={pressProps?.delayLongPress}
+        hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+        style={{ justifyContent: "center" }}
+      >
+        {chevron}
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={headerLabel}
+        onHoverIn={() => setHovered(true)}
+        onHoverOut={() => setHovered(false)}
+        onPress={() => onOpenTop?.()}
+        {...pressProps}
+        style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: HEADING_GAP }}
+      >
+        {heading}
+      </Pressable>
+    </View>
   );
 }
 
-/** Fills a project with no rows (for example, all its workspaces are pinned): a muted "New workspace" row. */
 function NewWorkspaceRow({
   onPress,
   theme,
@@ -1094,6 +1145,16 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
     const key = String(project.key);
     const title = project.title ?? key;
     const collapsed = isCollapsed("projects", key);
+    const capped = cappedProjects.get(key) ?? { items: project.items, keys: [], hidden: 0 };
+    /** Top is the row nearest the project name: the first one the section shows, or the raw first when the age cap hides them all. */
+    const topRef = capped.items[0] ?? project.items[0] ?? null;
+    const onOpenTop = topRef
+      ? () => {
+          navigation.openWorkspace(topRef);
+          // Always unfold: opening a row inside a folded project would hide what just opened.
+          if (collapsed) void viewCollapse.expand({ projects: [key] });
+        }
+      : null;
     const item: DragItem = { kind: "project", key, groupId };
     const projectRef = projectRefs.get(key) ?? null;
     const rowDrag = manualSort;
@@ -1109,6 +1170,8 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
         status={collapsed ? mostUrgent(project.items, indicators) : null}
         tight={groupId !== null && index === 0}
         onToggle={() => void toggle("projects", key)}
+        openTopMode={settings.openTopWorkspaceOn}
+        onOpenTop={onOpenTop}
         onNewWorkspace={projectRef ? () => navigation.openProject(projectRef) : null}
         onMenu={() => setProjectMenu({ key, title, ref: projectRef })}
         pressProps={pressProps}
@@ -1117,7 +1180,6 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
         lineHeight={metrics.primaryLineHeight}
       />
     );
-    const capped = cappedProjects.get(key) ?? { items: project.items, keys: [], hidden: 0 };
     const body = collapsed ? null : project.items.length === 0 ? (
       projectRef ? (
         <NewWorkspaceRow onPress={() => navigation.openProject(projectRef)} theme={theme} metrics={metrics} />

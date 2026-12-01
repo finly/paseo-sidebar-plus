@@ -9,6 +9,7 @@ import {
   type Grouping,
   type HostColor,
   type Indentation,
+  type ProjectClickAction,
   type RowField,
   type RowHeight,
   type SortOrder,
@@ -72,6 +73,11 @@ const SORT_OPTIONS: readonly Option<SortOrder>[] = [
 /** Manual is an extra value on the Order row; it is not a sort. */
 type OrderValue = SortOrder | "manual";
 const ORDER_OPTIONS: readonly Option<OrderValue>[] = [...SORT_OPTIONS, { label: "options.manual", value: "manual" }];
+
+const OPEN_TOP_OPTIONS: readonly Option<ProjectClickAction>[] = [
+  { label: "options.off", value: "off" },
+  { label: "options.on", value: "single" },
+];
 
 const TEXT_SIZE_OPTIONS: readonly Option<TextSize>[] = [
   { label: "options.small", value: "small" },
@@ -1132,6 +1138,17 @@ export function ViewOptionsHeader({
                   />
                 </OptionRow>
               ) : null}
+              {/* Project headers only: project grouping only. */}
+              <OptionRow label={t("options.openTopWorkspace")} theme={theme}>
+                <Segmented
+                  label={t("options.openTopWorkspace")}
+                  options={OPEN_TOP_OPTIONS}
+                  value={settings.openTopWorkspaceOn}
+                  onChange={(value) => void setOption("openTopWorkspaceOn", value)}
+                  disabled={disabled || settings.grouping !== "project"}
+                  theme={theme}
+                />
+              </OptionRow>
               <OptionRow label={t("options.checks")} theme={theme}>
                 <Segmented
                   label={t("options.checks")}
