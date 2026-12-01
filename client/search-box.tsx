@@ -1,7 +1,7 @@
 import type { PluginSidebarViewProps } from "@getpaseo/plugin/client";
 import { Icon, TextInput } from "@getpaseo/plugin/client/ui";
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useT } from "./i18n";
 
 /** Search field in the view header: search icon, query input, and a Clear button while a query is typed. Fills the free width. */
