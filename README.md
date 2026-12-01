@@ -23,10 +23,10 @@ Requires Paseo 0.16.0 or later on the daemon and the app.
 2. Install Sidebar+:
 
    ```bash
-   paseo plugin add finly/paseo-sidebar-plus
+   paseo plugin add finly/sidebar-plus
    ```
 
-   Or paste `finly/paseo-sidebar-plus` into **Settings > Plugins > Plugin source** and select **Install plugin**.
+   Or paste `finly/sidebar-plus` into **Settings > Plugins > Plugin source** and select **Install plugin**.
 
 3. Choose **Sidebar+** in **Settings > Sidebar**.
 
