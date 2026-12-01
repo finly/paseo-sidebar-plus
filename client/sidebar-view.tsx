@@ -1033,13 +1033,14 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
         pinned: pinnedShowing,
       };
     return {
-      // Subgroups too: expanding a group must not leave a folded subgroup inside it.
-      groups: visibleGroups.flatMap((group) => [group.id, ...subgroupsOf(groupsDoc, group.id).map((subgroup) => subgroup.id)]),
+      // Subgroups too: expanding a group must not leave a folded subgroup inside it. Only shown ones, so a
+      // search does not fold subgroups it hides.
+      groups: visibleGroups.flatMap((group) => [group.id, ...visibleSubgroups(group.id).map((subgroup) => subgroup.id)]),
       projects: projects.map((project) => String(project.key)),
       sections: [],
       pinned: pinnedShowing,
     };
-  }, [grouping, visibleGroups, groupsDoc, projects, flatSections, pinned]);
+  }, [grouping, visibleGroups, groupsDoc, projects, filtered, flatSections, pinned]);
   /**
    * What the list draws at its top level: groups and ungrouped projects, or status and label sections.
    * Folded groups hide their projects, so those do not decide whether everything on screen is folded.
