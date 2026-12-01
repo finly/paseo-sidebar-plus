@@ -353,14 +353,14 @@ function ProjectHeader({
       />
     </>
   );
+  /** Vertical padding lives on the pressables, so in On mode the title and chevron cover the full row height. */
+  const padY = { paddingTop: tight ? 4 : 16, paddingBottom: 4 };
   const rowStyle = {
     flexDirection: "row" as const,
     alignItems: "center" as const,
     gap: HEADING_GAP,
     paddingLeft: HEADING_INSET,
     paddingRight: 8,
-    paddingTop: tight ? 4 : 16,
-    paddingBottom: 4,
   };
   if (openMode === "off")
     return (
@@ -372,7 +372,7 @@ function ProjectHeader({
         onHoverOut={() => setHovered(false)}
         onPress={onToggle}
         {...pressProps}
-        style={rowStyle}
+        style={{ ...rowStyle, ...padY }}
       >
         {chevron}
         {heading}
@@ -381,7 +381,7 @@ function ProjectHeader({
   // One click opens the top workspace, so folding needs its own control. The chevron is a sibling of
   // the title rather than a child, or a screen reader reads the row as one element and folds nothing.
   return (
-    <View style={rowStyle}>
+    <View style={{ ...rowStyle, alignItems: "stretch" }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={foldLabel}
@@ -390,8 +390,8 @@ function ProjectHeader({
         onLongPress={pressProps?.onLongPress}
         onPressOut={pressProps?.onPressOut}
         delayLongPress={pressProps?.delayLongPress}
-        hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-        style={{ justifyContent: "center" }}
+        hitSlop={{ left: 4, right: 4 }}
+        style={{ justifyContent: "center", ...padY }}
       >
         {chevron}
       </Pressable>
@@ -402,7 +402,7 @@ function ProjectHeader({
         onHoverOut={() => setHovered(false)}
         onPress={() => onOpenTop?.()}
         {...pressProps}
-        style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: HEADING_GAP }}
+        style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: HEADING_GAP, ...padY }}
       >
         {heading}
       </Pressable>
