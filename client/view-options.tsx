@@ -884,9 +884,9 @@ export function ViewOptionsHeader({
           >
             {t("filter.active", {
               summary: [
-                filters.hosts.length > 0 ? t("filter.kindHosts", { count: filters.hosts.length }) : null,
-                filters.projects.length > 0 ? t("filter.kindProjects", { count: filters.projects.length }) : null,
-                filters.labels.length > 0 ? t("filter.kindLabels", { count: filters.labels.length }) : null,
+                filters.hosts.length > 0 ? t("filter.hostCount", { count: filters.hosts.length }) : null,
+                filters.projects.length > 0 ? t("filter.projectCount", { count: filters.projects.length }) : null,
+                filters.labels.length > 0 ? t("filter.labelCount", { count: filters.labels.length }) : null,
               ]
                 .filter(Boolean)
                 .join(", "),

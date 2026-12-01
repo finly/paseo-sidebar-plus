@@ -211,13 +211,7 @@
     "labelCount_one": "{{count}} label",
     "labelCount_other": "{{count}} labels",
     "active": "Filtered: {{summary}}",
-    "clearAll": "Clear filters",
-    "kindHosts_one": "{{count}} host",
-    "kindHosts_other": "{{count}} hosts",
-    "kindProjects_one": "{{count}} project",
-    "kindProjects_other": "{{count}} projects",
-    "kindLabels_one": "{{count}} label",
-    "kindLabels_other": "{{count}} labels"
+    "clearAll": "Clear filters"
   },
   "options": {
     "preferences": "Display preferences",
