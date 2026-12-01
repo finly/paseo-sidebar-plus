@@ -700,14 +700,19 @@ function HeaderButton({
     const timer = setTimeout(() => setTipShown(true), TOOLTIP_DELAY);
     return () => clearTimeout(timer);
   }, [resting]);
-  useEscapeKey(tipShown, () => setTipShown(false));
+  /** Ends the rest, which hides the tooltip or cancels its timer. Web: a mouse click also focuses the button. */
+  const dismiss = () => {
+    setHovered(false);
+    setFocused(false);
+  };
+  useEscapeKey(resting, dismiss);
   return (
     <View style={{ position: "relative" }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
         onPress={() => {
-          setHovered(false);
+          dismiss();
           onPress();
         }}
         onHoverIn={() => setHovered(true)}
