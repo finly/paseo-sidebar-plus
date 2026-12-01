@@ -867,10 +867,12 @@ export function ViewOptionsHeader({
           style={{
             flexDirection: "row",
             alignItems: "center",
-            gap: 8,
-            paddingLeft: 8,
+            // Icon and text line up with the search icon and placeholder (header padding 8 + box border 1 + box padding 8);
+            // the vertical padding matches the header row's height.
+            gap: 6,
+            paddingLeft: 17,
             paddingRight: 8 + rightInset,
-            paddingVertical: 4,
+            paddingVertical: 6,
             borderBottomWidth: 1,
             borderBottomColor: theme.colors.border,
           }}
