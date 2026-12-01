@@ -3,6 +3,9 @@
     "title": "Sidebar+",
     "description": "프로젝트와 워크스페이스를 원하는 대로 정리"
   },
+  "header": {
+    "workspaces": "워크스페이스"
+  },
   "common": {
     "back": "뒤로",
     "cancel": "취소",
@@ -99,6 +102,7 @@
     "groupActions": "그룹 {{name}} 작업",
     "expandProject": "프로젝트 {{name}} 펼치기",
     "collapseProject": "프로젝트 {{name}} 접기",
+    "openTopWorkspaceIn": "{{name}}의 맨 위 워크스페이스 열기",
     "newWorkspaceIn": "{{name}}에 새 워크스페이스",
     "projectActions": "프로젝트 {{name}} 작업",
     "expandPinned": "고정된 워크스페이스 펼치기",
@@ -109,7 +113,9 @@
     "icon": "아이콘: {{icon}}",
     "hostColor": "호스트 색상: {{color}}",
     "option": "{{name}}: {{value}}",
-    "filter": "{{name}} 필터: {{value}}"
+    "filter": "{{name}} 필터: {{value}}",
+    "collapseAll": "모든 섹션 접기",
+    "expandAll": "모든 섹션 펼치기"
   },
   "pinned": {
     "title": "고정됨",
@@ -203,7 +209,9 @@
     "projectCount_one": "프로젝트 {{count}}개",
     "projectCount_other": "프로젝트 {{count}}개",
     "labelCount_one": "레이블 {{count}}개",
-    "labelCount_other": "레이블 {{count}}개"
+    "labelCount_other": "레이블 {{count}}개",
+    "active": "필터 적용됨: {{summary}}",
+    "clearAll": "필터 모두 지우기"
   },
   "options": {
     "preferences": "표시 설정",
@@ -219,6 +227,7 @@
     "order": "순서",
     "manual": "수동",
     "newWorkspaces": "새 워크스페이스",
+    "openTopWorkspace": "맨 위 워크스페이스 열기",
     "checks": "검사",
     "rowTitle": "행 제목",
     "groupBy": "그룹 기준",
@@ -247,7 +256,9 @@
     "roomy": "넓게",
     "collapseByDefault": "기본적으로 섹션 접기",
     "sectionRows": "섹션당 행 수",
-    "sectionAge": "다음보다 오래된 항목 숨기기(일)"
+    "sectionAge": "다음보다 오래된 항목 숨기기(일)",
+    "searchField": "검색 필드",
+    "on": "켜기"
   },
   "bulkArchive": {
     "title": "{{name}}의 워크스페이스 보관",

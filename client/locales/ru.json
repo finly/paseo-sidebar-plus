@@ -3,6 +3,9 @@
     "title": "Sidebar+",
     "description": "Проекты и рабочие области, упорядоченные по-вашему"
   },
+  "header": {
+    "workspaces": "Рабочие области"
+  },
   "common": {
     "back": "Назад",
     "cancel": "Отмена",
@@ -103,6 +106,7 @@
     "groupActions": "Действия с группой {{name}}",
     "expandProject": "Развернуть проект {{name}}",
     "collapseProject": "Свернуть проект {{name}}",
+    "openTopWorkspaceIn": "Открыть верхнюю рабочую область в {{name}}",
     "newWorkspaceIn": "Новая рабочая область в {{name}}",
     "projectActions": "Действия с проектом {{name}}",
     "expandPinned": "Развернуть закреплённые области",
@@ -113,7 +117,9 @@
     "icon": "Значок: {{icon}}",
     "hostColor": "Цвет хоста: {{color}}",
     "option": "{{name}}: {{value}}",
-    "filter": "Фильтр «{{name}}»: {{value}}"
+    "filter": "Фильтр «{{name}}»: {{value}}",
+    "collapseAll": "Свернуть все разделы",
+    "expandAll": "Развернуть все разделы"
   },
   "pinned": {
     "title": "Закреплённые",
@@ -213,7 +219,9 @@
     "labelCount_one": "{{count}} метка",
     "labelCount_few": "{{count}} метки",
     "labelCount_many": "{{count}} меток",
-    "labelCount_other": "{{count}} метки"
+    "labelCount_other": "{{count}} метки",
+    "active": "Фильтр: {{summary}}",
+    "clearAll": "Сбросить фильтры"
   },
   "options": {
     "preferences": "Настройки вида",
@@ -229,6 +237,7 @@
     "order": "Порядок",
     "manual": "Вручную",
     "newWorkspaces": "Новые области",
+    "openTopWorkspace": "Открывать верхнюю рабочую область",
     "checks": "Проверки",
     "rowTitle": "Заголовок строки",
     "groupBy": "Группировка",
@@ -257,7 +266,9 @@
     "roomy": "Просторно",
     "collapseByDefault": "Сворачивать разделы по умолчанию",
     "sectionRows": "Строк в разделе",
-    "sectionAge": "Скрывать старше (дней)"
+    "sectionAge": "Скрывать старше (дней)",
+    "searchField": "Поле поиска",
+    "on": "Вкл."
   },
   "bulkArchive": {
     "title": "Архивировать рабочие пространства в {{name}}",

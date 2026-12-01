@@ -3,6 +3,9 @@
     "title": "Sidebar+",
     "description": "Projets et espaces de travail, organisés à votre façon"
   },
+  "header": {
+    "workspaces": "Espaces de travail"
+  },
   "common": {
     "back": "Retour",
     "cancel": "Annuler",
@@ -99,6 +102,7 @@
     "groupActions": "Actions du groupe {{name}}",
     "expandProject": "Déplier le projet {{name}}",
     "collapseProject": "Replier le projet {{name}}",
+    "openTopWorkspaceIn": "Ouvrir le premier espace de travail dans {{name}}",
     "newWorkspaceIn": "Nouvel espace de travail dans {{name}}",
     "projectActions": "Actions du projet {{name}}",
     "expandPinned": "Déplier les espaces épinglés",
@@ -109,7 +113,9 @@
     "icon": "Icône : {{icon}}",
     "hostColor": "Couleur de l’hôte : {{color}}",
     "option": "{{name}} : {{value}}",
-    "filter": "Filtre {{name}} : {{value}}"
+    "filter": "Filtre {{name}} : {{value}}",
+    "collapseAll": "Replier toutes les sections",
+    "expandAll": "Déplier toutes les sections"
   },
   "pinned": {
     "title": "Épinglés",
@@ -203,7 +209,9 @@
     "projectCount_one": "{{count}} projet",
     "projectCount_other": "{{count}} projets",
     "labelCount_one": "{{count}} libellé",
-    "labelCount_other": "{{count}} libellés"
+    "labelCount_other": "{{count}} libellés",
+    "active": "Filtré : {{summary}}",
+    "clearAll": "Effacer les filtres"
   },
   "options": {
     "preferences": "Préférences d’affichage",
@@ -219,6 +227,7 @@
     "order": "Ordre",
     "manual": "Manuel",
     "newWorkspaces": "Nouveaux espaces",
+    "openTopWorkspace": "Ouvrir le premier espace",
     "checks": "Vérifications",
     "rowTitle": "Titre de ligne",
     "groupBy": "Grouper par",
@@ -247,7 +256,9 @@
     "roomy": "Aérée",
     "collapseByDefault": "Replier les sections par défaut",
     "sectionRows": "Lignes par section",
-    "sectionAge": "Masquer au-delà de (jours)"
+    "sectionAge": "Masquer au-delà de (jours)",
+    "searchField": "Champ de recherche",
+    "on": "Oui"
   },
   "bulkArchive": {
     "title": "Archiver des espaces de travail dans {{name}}",

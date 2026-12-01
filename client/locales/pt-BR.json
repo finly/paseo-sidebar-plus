@@ -3,6 +3,9 @@
     "title": "Sidebar+",
     "description": "Projetos e espaços de trabalho, organizados do seu jeito"
   },
+  "header": {
+    "workspaces": "Espaços de trabalho"
+  },
   "common": {
     "back": "Voltar",
     "cancel": "Cancelar",
@@ -99,6 +102,7 @@
     "groupActions": "Ações do grupo {{name}}",
     "expandProject": "Expandir projeto {{name}}",
     "collapseProject": "Recolher projeto {{name}}",
+    "openTopWorkspaceIn": "Abrir o primeiro espaço de trabalho de {{name}}",
     "newWorkspaceIn": "Novo espaço de trabalho em {{name}}",
     "projectActions": "Ações do projeto {{name}}",
     "expandPinned": "Expandir espaços fixados",
@@ -109,7 +113,9 @@
     "icon": "Ícone: {{icon}}",
     "hostColor": "Cor do host: {{color}}",
     "option": "{{name}}: {{value}}",
-    "filter": "Filtro {{name}}: {{value}}"
+    "filter": "Filtro {{name}}: {{value}}",
+    "collapseAll": "Recolher todas as seções",
+    "expandAll": "Expandir todas as seções"
   },
   "pinned": {
     "title": "Fixados",
@@ -203,7 +209,9 @@
     "projectCount_one": "{{count}} projeto",
     "projectCount_other": "{{count}} projetos",
     "labelCount_one": "{{count}} rótulo",
-    "labelCount_other": "{{count}} rótulos"
+    "labelCount_other": "{{count}} rótulos",
+    "active": "Filtrado: {{summary}}",
+    "clearAll": "Limpar filtros"
   },
   "options": {
     "preferences": "Preferências de exibição",
@@ -219,6 +227,7 @@
     "order": "Ordem",
     "manual": "Manual",
     "newWorkspaces": "Espaços novos",
+    "openTopWorkspace": "Abrir o primeiro espaço",
     "checks": "Verificações",
     "rowTitle": "Título da linha",
     "groupBy": "Agrupar por",
@@ -247,7 +256,9 @@
     "roomy": "Espaçosa",
     "collapseByDefault": "Recolher seções por padrão",
     "sectionRows": "Linhas por seção",
-    "sectionAge": "Ocultar mais antigos que (dias)"
+    "sectionAge": "Ocultar mais antigos que (dias)",
+    "searchField": "Campo de busca",
+    "on": "Sim"
   },
   "bulkArchive": {
     "title": "Arquivar workspaces em {{name}}",

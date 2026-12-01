@@ -3,6 +3,9 @@
     "title": "Sidebar+",
     "description": "المشاريع ومساحات العمل، منظّمة على طريقتك"
   },
+  "header": {
+    "workspaces": "مساحات العمل"
+  },
   "common": {
     "back": "رجوع",
     "cancel": "إلغاء",
@@ -107,6 +110,7 @@
     "groupActions": "إجراءات المجموعة {{name}}",
     "expandProject": "توسيع المشروع {{name}}",
     "collapseProject": "طي المشروع {{name}}",
+    "openTopWorkspaceIn": "فتح أول مساحة عمل في {{name}}",
     "newWorkspaceIn": "مساحة عمل جديدة في {{name}}",
     "projectActions": "إجراءات المشروع {{name}}",
     "expandPinned": "توسيع مساحات العمل المثبّتة",
@@ -117,7 +121,9 @@
     "icon": "الأيقونة: {{icon}}",
     "hostColor": "لون المضيف: {{color}}",
     "option": "{{name}}: {{value}}",
-    "filter": "عامل تصفية {{name}}: {{value}}"
+    "filter": "عامل تصفية {{name}}: {{value}}",
+    "collapseAll": "طي كل الأقسام",
+    "expandAll": "توسيع كل الأقسام"
   },
   "pinned": {
     "title": "المثبّتة",
@@ -223,7 +229,9 @@
     "labelCount_two": "{{count}} تسمية",
     "labelCount_few": "{{count}} تسميات",
     "labelCount_many": "{{count}} تسمية",
-    "labelCount_other": "{{count}} تسمية"
+    "labelCount_other": "{{count}} تسمية",
+    "active": "تمت التصفية: {{summary}}",
+    "clearAll": "مسح عوامل التصفية"
   },
   "options": {
     "preferences": "تفضيلات العرض",
@@ -239,6 +247,7 @@
     "order": "الترتيب",
     "manual": "يدوي",
     "newWorkspaces": "مساحات عمل جديدة",
+    "openTopWorkspace": "فتح أول مساحة عمل",
     "checks": "الفحوص",
     "rowTitle": "عنوان الصف",
     "groupBy": "التجميع حسب",
@@ -267,7 +276,9 @@
     "roomy": "واسع",
     "collapseByDefault": "طي الأقسام افتراضيًا",
     "sectionRows": "الصفوف لكل قسم",
-    "sectionAge": "إخفاء الأقدم من (أيام)"
+    "sectionAge": "إخفاء الأقدم من (أيام)",
+    "searchField": "حقل البحث",
+    "on": "تشغيل"
   },
   "bulkArchive": {
     "title": "أرشفة مساحات العمل في {{name}}",

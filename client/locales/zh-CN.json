@@ -3,6 +3,9 @@
     "title": "Sidebar+",
     "description": "按你的方式整理项目和工作区"
   },
+  "header": {
+    "workspaces": "工作区"
+  },
   "common": {
     "back": "返回",
     "cancel": "取消",
@@ -99,6 +102,7 @@
     "groupActions": "分组 {{name}} 操作",
     "expandProject": "展开项目 {{name}}",
     "collapseProject": "折叠项目 {{name}}",
+    "openTopWorkspaceIn": "打开 {{name}} 中最上方的工作区",
     "newWorkspaceIn": "在 {{name}} 中新建工作区",
     "projectActions": "项目 {{name}} 操作",
     "expandPinned": "展开置顶工作区",
@@ -109,7 +113,9 @@
     "icon": "图标：{{icon}}",
     "hostColor": "主机颜色：{{color}}",
     "option": "{{name}}：{{value}}",
-    "filter": "{{name}} 筛选：{{value}}"
+    "filter": "{{name}} 筛选：{{value}}",
+    "collapseAll": "折叠所有分区",
+    "expandAll": "展开所有分区"
   },
   "pinned": {
     "title": "置顶",
@@ -203,7 +209,9 @@
     "projectCount_one": "{{count}} 个项目",
     "projectCount_other": "{{count}} 个项目",
     "labelCount_one": "{{count}} 个标签",
-    "labelCount_other": "{{count}} 个标签"
+    "labelCount_other": "{{count}} 个标签",
+    "active": "已筛选：{{summary}}",
+    "clearAll": "清除所有筛选"
   },
   "options": {
     "preferences": "显示偏好",
@@ -219,6 +227,7 @@
     "order": "排序",
     "manual": "手动",
     "newWorkspaces": "新工作区",
+    "openTopWorkspace": "打开最上方的工作区",
     "checks": "检查",
     "rowTitle": "行标题",
     "groupBy": "分组方式",
@@ -247,7 +256,9 @@
     "roomy": "宽松",
     "collapseByDefault": "默认折叠分区",
     "sectionRows": "每个分区的行数",
-    "sectionAge": "隐藏早于（天）"
+    "sectionAge": "隐藏早于（天）",
+    "searchField": "搜索框",
+    "on": "开启"
   },
   "bulkArchive": {
     "title": "归档 {{name}} 中的工作区",

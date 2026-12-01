@@ -3,6 +3,9 @@
     "title": "Sidebar+",
     "description": "プロジェクトとワークスペースを自分好みに整理"
   },
+  "header": {
+    "workspaces": "ワークスペース"
+  },
   "common": {
     "back": "戻る",
     "cancel": "キャンセル",
@@ -99,6 +102,7 @@
     "groupActions": "グループ {{name}} の操作",
     "expandProject": "プロジェクト {{name}} を展開",
     "collapseProject": "プロジェクト {{name}} を折りたたむ",
+    "openTopWorkspaceIn": "{{name}} の先頭のワークスペースを開く",
     "newWorkspaceIn": "{{name}} に新規ワークスペース",
     "projectActions": "プロジェクト {{name}} の操作",
     "expandPinned": "ピン留めしたワークスペースを展開",
@@ -109,7 +113,9 @@
     "icon": "アイコン：{{icon}}",
     "hostColor": "ホストの色：{{color}}",
     "option": "{{name}}：{{value}}",
-    "filter": "{{name}} フィルター：{{value}}"
+    "filter": "{{name}} フィルター：{{value}}",
+    "collapseAll": "すべてのセクションを折りたたむ",
+    "expandAll": "すべてのセクションを展開"
   },
   "pinned": {
     "title": "ピン留め",
@@ -203,7 +209,9 @@
     "projectCount_one": "{{count}}件のプロジェクト",
     "projectCount_other": "{{count}}件のプロジェクト",
     "labelCount_one": "{{count}}個のラベル",
-    "labelCount_other": "{{count}}個のラベル"
+    "labelCount_other": "{{count}}個のラベル",
+    "active": "フィルター適用中：{{summary}}",
+    "clearAll": "フィルターをすべてクリア"
   },
   "options": {
     "preferences": "表示設定",
@@ -219,6 +227,7 @@
     "order": "順序",
     "manual": "手動",
     "newWorkspaces": "新しいワークスペース",
+    "openTopWorkspace": "先頭のワークスペースを開く",
     "checks": "チェック",
     "rowTitle": "行のタイトル",
     "groupBy": "グループ化",
@@ -247,7 +256,9 @@
     "roomy": "ゆったり",
     "collapseByDefault": "セクションを既定で折りたたむ",
     "sectionRows": "セクションごとの行数",
-    "sectionAge": "次より古いものを非表示（日）"
+    "sectionAge": "次より古いものを非表示（日）",
+    "searchField": "検索フィールド",
+    "on": "オン"
   },
   "bulkArchive": {
     "title": "{{name}} のワークスペースをアーカイブ",
