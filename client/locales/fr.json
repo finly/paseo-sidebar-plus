@@ -115,7 +115,9 @@
     "option": "{{name}} : {{value}}",
     "filter": "Filtre {{name}} : {{value}}",
     "collapseAll": "Replier toutes les sections",
-    "expandAll": "Déplier toutes les sections"
+    "expandAll": "Déplier toutes les sections",
+    "runningAgents_one": "{{count}} agent en cours",
+    "runningAgents_other": "{{count}} agents en cours"
   },
   "pinned": {
     "title": "Épinglés",
@@ -224,6 +226,7 @@
     "hostColors": "Couleurs des hôtes",
     "showBackground": "Afficher les espaces en arrière-plan",
     "showLastActivity": "Afficher la dernière activité",
+    "showRunningAgents": "Afficher les agents en cours",
     "order": "Ordre",
     "manual": "Manuel",
     "newWorkspaces": "Nouveaux espaces",

@@ -20,7 +20,7 @@ Sidebar+ es una vista de barra lateral en la que creas grupos para tus proyectos
 ## Filas de espacios de trabajo
 
 - **Estado:** en curso, requiere entrada, atención, listo o fallido.
-- **Línea 1:** el título, y la última actividad cuando esa opción está activada.
+- **Línea 1:** el título, cuántos agentes están en ejecución (subagentes incluidos) y la última actividad, cada uno cuando su opción está activada.
 - **Campos:** rama, proyecto, pull request, comprobaciones, cambios, servicios en ejecución y etiquetas. Pon cada uno en la línea 2 o en la línea 3, u ocúltalo. Las filas fijadas siempre muestran su proyecto.
 - **Pull requests:** número y estado, cuando el host los tiene. Pulsa un pull request con enlace para abrirlo en el navegador.
 - **Servicios:** servicios en ejecución, con puertos cuando estén disponibles.

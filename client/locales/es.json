@@ -115,7 +115,9 @@
     "option": "{{name}}: {{value}}",
     "filter": "Filtro {{name}}: {{value}}",
     "collapseAll": "Contraer todas las secciones",
-    "expandAll": "Expandir todas las secciones"
+    "expandAll": "Expandir todas las secciones",
+    "runningAgents_one": "{{count}} agente en ejecución",
+    "runningAgents_other": "{{count}} agentes en ejecución"
   },
   "pinned": {
     "title": "Fijados",
@@ -224,6 +226,7 @@
     "hostColors": "Colores de host",
     "showBackground": "Mostrar espacios en segundo plano",
     "showLastActivity": "Mostrar última actividad",
+    "showRunningAgents": "Mostrar agentes en ejecución",
     "order": "Orden",
     "manual": "Manual",
     "newWorkspaces": "Espacios nuevos",

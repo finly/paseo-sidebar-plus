@@ -5,9 +5,11 @@ import { Icon } from "@getpaseo/plugin/client/ui";
 import { Fragment, memo, type ReactNode, useMemo, useState } from "react";
 import { ActivityIndicator, Platform, Pressable, Text, View } from "react-native";
 import { type DensityMetrics, type DisplaySettings, LIST_INSET, ROW_FIELDS, type RowField, densityMetrics, fieldsOnLine } from "../shared/display-settings";
+import { CountChip } from "./count-chip";
 import { useT } from "./i18n";
 import { useLabelFieldValues } from "./label-fields";
 import { usePullRequestFieldValues } from "./pull-request-fields";
+import { useRunningAgentCount } from "./running-agents";
 import { useServiceFieldValues } from "./service-fields";
 import { STATUS_SLOT_SIZE, StatusIndicator } from "./status-indicator";
 import { lastActivityText, selectSnapshotFields, snapshotFieldText, useMinuteNow } from "./snapshot-fields";
@@ -178,8 +180,9 @@ export const WorkspaceRow = memo(function WorkspaceRow({
     return { ...text, diffStats, ...labels, ...pullRequest, ...services, ...fieldValues };
   }, [snapshot, now, additions, deletions, theme, metrics, labels, pullRequest, services, fieldValues]);
   const lastActivity = settings.showLastActivity && snapshot ? lastActivityText(snapshot, now, t) : null;
+  const runningAgents = useRunningAgentCount(reference, settings.showRunningAgents);
   if (!workspace) return null;
-  // While the host archives the workspace: spinner for the dot, "Archiving…" for the last activity, dimmed and inert.
+  // While the host archives the workspace: spinner for the dot, "Archiving…" for the last activity (no running agents chip), dimmed and inert.
   const archiving = workspace.archiving;
   return (
     <Pressable
@@ -223,6 +226,14 @@ export const WorkspaceRow = memo(function WorkspaceRow({
         >
           {workspace.label}
         </Text>
+        {!archiving && runningAgents > 0 ? (
+          <CountChip
+            count={runningAgents}
+            theme={theme}
+            color={theme.colors.accent}
+            accessibilityLabel={t("a11y.runningAgents", { count: runningAgents })}
+          />
+        ) : null}
         {archiving ? (
           <Text
             style={{

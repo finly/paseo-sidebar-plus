@@ -123,7 +123,13 @@
     "option": "{{name}}: {{value}}",
     "filter": "عامل تصفية {{name}}: {{value}}",
     "collapseAll": "طي كل الأقسام",
-    "expandAll": "توسيع كل الأقسام"
+    "expandAll": "توسيع كل الأقسام",
+    "runningAgents_zero": "{{count}} وكيل قيد التشغيل",
+    "runningAgents_one": "{{count}} وكيل قيد التشغيل",
+    "runningAgents_two": "{{count}} وكيلان قيد التشغيل",
+    "runningAgents_few": "{{count}} وكلاء قيد التشغيل",
+    "runningAgents_many": "{{count}} وكيلًا قيد التشغيل",
+    "runningAgents_other": "{{count}} وكيل قيد التشغيل"
   },
   "pinned": {
     "title": "المثبّتة",
@@ -244,6 +250,7 @@
     "hostColors": "ألوان المضيفين",
     "showBackground": "إظهار مساحات العمل الخلفية",
     "showLastActivity": "إظهار آخر نشاط",
+    "showRunningAgents": "إظهار الوكلاء قيد التشغيل",
     "order": "الترتيب",
     "manual": "يدوي",
     "newWorkspaces": "مساحات عمل جديدة",
