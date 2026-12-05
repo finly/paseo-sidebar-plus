@@ -21,6 +21,7 @@ Sidebar+ is a sidebar view where you create groups for your projects, or group w
 
 - **Status:** running, needs input, attention, done, or failed.
 - **Line 1:** the title, how many agents are running (sub-agents included), and last activity, each when its option is on.
+- **Running agents:** press the count to list the agents running in the workspace, with sub-agents under their parent, and open one.
 - **Fields:** branch, project, pull request, checks, diff stats, running services, and labels. Put each on line 2 or line 3, or hide it. Pinned rows keep their project visible.
 - **Pull requests:** number and state, when the host has them. Press a pull request with a link to open it in your browser.
 - **Services:** running services, with ports when available.
@@ -41,7 +42,7 @@ Sidebar+ is a sidebar view where you create groups for your projects, or group w
 
 ## Data access
 
-- Reads workspaces, projects, and hosts from your connected Paseo hosts. This includes pull request, checks, and service details.
+- Reads workspaces, projects, agents, and hosts from your connected Paseo hosts. This includes pull request, checks, and service details.
 - Changes a workspace (rename, pin, labels, archive) only when you choose that action.
 - Groups, project order, heading colors and icons, display preferences, and manual workspace and Pinned order are saved in plugin settings on the Paseo host and shared by its devices.
 - Filters and collapsed state are saved on each device.

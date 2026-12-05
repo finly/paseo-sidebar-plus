@@ -21,6 +21,7 @@ O Sidebar+ é uma visualização de barra lateral em que você cria grupos para 
 
 - **Status:** executando, aguarda entrada, atenção, concluído ou com falha.
 - **Linha 1:** o título, quantos agentes estão em execução (subagentes incluídos) e a última atividade, cada um quando sua opção está ativada.
+- **Agentes em execução:** toque no número para ver os agentes em execução do workspace, com os subagentes sob o agente principal, e abrir um.
 - **Campos:** branch, projeto, pull request, verificações, alterações, serviços em execução e rótulos. Coloque cada um na linha 2 ou na linha 3, ou oculte-o. Linhas fixadas sempre mostram o projeto.
 - **Pull requests:** número e estado, quando o host os fornece. Toque em um pull request com link para abri-lo no navegador.
 - **Serviços:** serviços em execução, com portas quando disponíveis.
@@ -41,7 +42,7 @@ O Sidebar+ é uma visualização de barra lateral em que você cria grupos para 
 
 ## Acesso a dados
 
-- Lê workspaces, projetos e hosts dos seus hosts Paseo conectados, incluindo detalhes de pull requests, verificações e serviços.
+- Lê workspaces, projetos, agentes e hosts dos seus hosts Paseo conectados, incluindo detalhes de pull requests, verificações e serviços.
 - Só altera um workspace (renomear, fixar, rótulos, arquivar) quando você escolhe essa ação.
 - Grupos, ordem dos projetos, cores e ícones dos cabeçalhos, preferências de exibição e a ordem manual dos workspaces e dos fixados ficam salvos nas configurações do plugin no host Paseo e são compartilhados pelos dispositivos dele.
 - Filtros e o estado recolhido ficam salvos em cada dispositivo.
