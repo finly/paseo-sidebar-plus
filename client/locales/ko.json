@@ -41,7 +41,8 @@
     "weeksAgo": "{{count}}주 전"
   },
   "row": {
-    "archiving": "보관 중…"
+    "archiving": "보관 중…",
+    "untitledAgent": "제목 없는 에이전트"
   },
   "status": {
     "needs_input": "입력 필요",
@@ -116,8 +117,9 @@
     "filter": "{{name}} 필터: {{value}}",
     "collapseAll": "모든 섹션 접기",
     "expandAll": "모든 섹션 펼치기",
-    "runningAgents_one": "에이전트 {{count}}개 실행 중",
-    "runningAgents_other": "에이전트 {{count}}개 실행 중"
+    "showAgents_one": "{{name}}에서 실행 중인 에이전트 {{count}}개 보기",
+    "showAgents_other": "{{name}}에서 실행 중인 에이전트 {{count}}개 보기",
+    "openAgent": "에이전트 {{name}} 열기"
   },
   "pinned": {
     "title": "고정됨",

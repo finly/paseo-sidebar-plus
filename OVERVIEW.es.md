@@ -21,6 +21,7 @@ Sidebar+ es una vista de barra lateral en la que creas grupos para tus proyectos
 
 - **Estado:** en curso, requiere entrada, atención, listo o fallido.
 - **Línea 1:** el título, cuántos agentes están en ejecución (subagentes incluidos) y la última actividad, cada uno cuando su opción está activada.
+- **Agentes en ejecución:** pulsa el número para ver los agentes en ejecución del espacio de trabajo, con los subagentes bajo su agente principal, y abrir uno.
 - **Campos:** rama, proyecto, pull request, comprobaciones, cambios, servicios en ejecución y etiquetas. Pon cada uno en la línea 2 o en la línea 3, u ocúltalo. Las filas fijadas siempre muestran su proyecto.
 - **Pull requests:** número y estado, cuando el host los tiene. Pulsa un pull request con enlace para abrirlo en el navegador.
 - **Servicios:** servicios en ejecución, con puertos cuando estén disponibles.
@@ -41,7 +42,7 @@ Sidebar+ es una vista de barra lateral en la que creas grupos para tus proyectos
 
 ## Acceso a datos
 
-- Lee espacios de trabajo, proyectos y hosts de tus hosts de Paseo conectados, incluidos los detalles de pull requests, comprobaciones y servicios.
+- Lee espacios de trabajo, proyectos, agentes y hosts de tus hosts de Paseo conectados, incluidos los detalles de pull requests, comprobaciones y servicios.
 - Solo cambia un espacio de trabajo (renombrar, fijar, etiquetas, archivar) cuando eliges esa acción.
 - Los grupos, el orden de los proyectos, los colores e iconos de los encabezados, las preferencias de vista y el orden manual de los espacios de trabajo y de los fijados se guardan en los ajustes del plugin en el host de Paseo y los comparten sus dispositivos.
 - Los filtros y el estado contraído se guardan en cada dispositivo.

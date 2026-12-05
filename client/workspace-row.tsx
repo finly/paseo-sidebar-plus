@@ -2,7 +2,7 @@ import type { PluginTheme } from "@getpaseo/plugin";
 import type { PluginSidebarViewProps, WorkspaceRef } from "@getpaseo/plugin/client";
 import { useWorkspace } from "@getpaseo/plugin/client";
 import { Icon } from "@getpaseo/plugin/client/ui";
-import { Fragment, memo, type ReactNode, useMemo, useState } from "react";
+import { Fragment, memo, type ReactNode, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Platform, Pressable, Text, View } from "react-native";
 import { type DensityMetrics, type DisplaySettings, LIST_INSET, ROW_FIELDS, type RowField, densityMetrics, fieldsOnLine } from "../shared/display-settings";
 import { CountChip } from "./count-chip";
@@ -13,6 +13,7 @@ import { useRunningAgentCount } from "./running-agents";
 import { useServiceFieldValues } from "./service-fields";
 import { STATUS_SLOT_SIZE, StatusIndicator } from "./status-indicator";
 import { lastActivityText, selectSnapshotFields, snapshotFieldText, useMinuteNow } from "./snapshot-fields";
+import { WorkspaceAgentList, setAgentListOpen, useAgentListOpen } from "./workspace-agents";
 
 type Navigation = PluginSidebarViewProps["navigation"];
 
@@ -115,6 +116,7 @@ function pinnedLine2(settings: DisplaySettings): RowField[] {
 export const WorkspaceRow = memo(function WorkspaceRow({
   reference,
   active,
+  activeAgentKey = null,
   navigation,
   theme,
   settings,
@@ -126,6 +128,8 @@ export const WorkspaceRow = memo(function WorkspaceRow({
 }: {
   reference: WorkspaceRef;
   active: boolean;
+  /** The open agent, highlighted in this row's agent list. */
+  activeAgentKey?: string | null;
   navigation: Navigation;
   theme: PluginTheme;
   settings: DisplaySettings;
@@ -181,10 +185,17 @@ export const WorkspaceRow = memo(function WorkspaceRow({
   }, [snapshot, now, additions, deletions, theme, metrics, labels, pullRequest, services, fieldValues]);
   const lastActivity = settings.showLastActivity && snapshot ? lastActivityText(snapshot, now, t) : null;
   const runningAgents = useRunningAgentCount(reference, settings.showRunningAgents);
+  const listOpen = useAgentListOpen(reference.key);
+  const listAllowed = settings.showRunningAgents && workspace !== null && !workspace.archiving;
+  // Turning the count off or archiving the workspace closes its agent list.
+  useEffect(() => {
+    if (listOpen && !listAllowed) setAgentListOpen(reference.key, false);
+  }, [listOpen, listAllowed, reference.key]);
   if (!workspace) return null;
   // While the host archives the workspace: spinner for the dot, "Archiving…" for the last activity (no running agents chip), dimmed and inert.
   const archiving = workspace.archiving;
-  return (
+  const paddingLeft = indent ?? (pinned ? LIST_INSET + 4 : metrics.rowIndent);
+  const row = (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t(archiving ? "a11y.archivingWorkspace" : "a11y.openWorkspace", { name: workspace.label })}
@@ -198,7 +209,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
         minHeight: metrics.rowMinHeight,
         paddingVertical: metrics.rowPaddingVertical,
         paddingRight: PADDING,
-        paddingLeft: indent ?? (pinned ? LIST_INSET + 4 : metrics.rowIndent),
+        paddingLeft,
         justifyContent: "center",
         gap: metrics.lineGap,
         backgroundColor: active ? theme.colors.surface2 : "transparent",
@@ -226,13 +237,16 @@ export const WorkspaceRow = memo(function WorkspaceRow({
         >
           {workspace.label}
         </Text>
-        {!archiving && runningAgents > 0 ? (
-          <CountChip
-            count={runningAgents}
-            theme={theme}
-            color={theme.colors.accent}
-            accessibilityLabel={t("a11y.runningAgents", { count: runningAgents })}
-          />
+        {listAllowed && runningAgents > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("a11y.showAgents", { count: runningAgents, name: workspace.label })}
+            accessibilityState={{ expanded: listOpen }}
+            onPress={() => setAgentListOpen(reference.key, !listOpen)}
+            hitSlop={8}
+          >
+            <CountChip count={runningAgents} theme={theme} color={theme.colors.accent} />
+          </Pressable>
         ) : null}
         {archiving ? (
           <Text
@@ -284,5 +298,23 @@ export const WorkspaceRow = memo(function WorkspaceRow({
       <FieldLine fields={pinned ? pinnedLine2(settings) : fieldsOnLine(settings, "line2")} values={values} theme={theme} metrics={metrics} />
       <FieldLine fields={fieldsOnLine(settings, "line3")} values={values} theme={theme} metrics={metrics} />
     </Pressable>
+  );
+  // The list sits inside the row's block, so it moves with the row when dragged. The wrapper always
+  // renders, so opening the list does not remount the row and drop keyboard focus from the chip.
+  // With nothing running the list hides but stays open, so it shows again when the next agent starts.
+  return (
+    <View>
+      {row}
+      {listOpen && runningAgents > 0 ? (
+        <WorkspaceAgentList
+          reference={reference}
+          navigation={navigation}
+          activeAgentKey={activeAgentKey}
+          theme={theme}
+          metrics={metrics}
+          inset={paddingLeft + STATUS_SLOT_SIZE + DOT_GAP}
+        />
+      ) : null}
+    </View>
   );
 });

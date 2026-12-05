@@ -21,6 +21,7 @@ Sidebar+ est une vue de barre latérale où vous créez des groupes pour vos pro
 
 - **Statut :** en cours, saisie requise, attention, terminé ou échec.
 - **Ligne 1 :** le titre, le nombre d’agents en cours (sous-agents compris) et la dernière activité, chacun quand son option est activée.
+- **Agents en cours :** appuyez sur le nombre pour afficher les agents en cours de l’espace de travail, avec les sous-agents sous leur agent parent, et en ouvrir un.
 - **Champs :** branche, projet, pull request, vérifications, stats de diff, services en cours et libellés. Placez chacun sur la ligne 2 ou la ligne 3, ou masquez-le. Les lignes épinglées gardent leur projet visible.
 - **Pull requests :** numéro et état, quand l’hôte les fournit. Appuyez sur une pull request avec un lien pour l’ouvrir dans votre navigateur.
 - **Services :** services en cours, avec les ports quand ils sont disponibles.
@@ -41,7 +42,7 @@ Sidebar+ est une vue de barre latérale où vous créez des groupes pour vos pro
 
 ## Accès aux données
 
-- Lit les espaces de travail, les projets et les hôtes de vos hôtes Paseo connectés, y compris les détails des pull requests, des vérifications et des services.
+- Lit les espaces de travail, les projets, les agents et les hôtes de vos hôtes Paseo connectés, y compris les détails des pull requests, des vérifications et des services.
 - Ne modifie un espace de travail (renommer, épingler, libellés, archiver) que lorsque vous choisissez cette action.
 - Les groupes, l’ordre des projets, les couleurs et icônes des en-têtes, les préférences d’affichage et l’ordre manuel des espaces de travail et des épinglés sont enregistrés dans les paramètres du plugin sur l’hôte Paseo et partagés par ses appareils.
 - Les filtres et l’état replié sont enregistrés sur chaque appareil.

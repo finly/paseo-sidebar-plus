@@ -25,18 +25,14 @@ export function CountChip({
   theme,
   marginRight,
   color,
-  accessibilityLabel,
 }: {
   count: number;
   theme: PluginTheme;
   marginRight?: number;
   color?: string;
-  accessibilityLabel?: string;
 }) {
   return (
     <View
-      accessible={accessibilityLabel !== undefined}
-      accessibilityLabel={accessibilityLabel}
       style={{
         minWidth: CHIP_SIZE,
         height: CHIP_SIZE,

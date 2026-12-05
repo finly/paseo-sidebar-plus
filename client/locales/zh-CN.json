@@ -41,7 +41,8 @@
     "weeksAgo": "{{count}} 周前"
   },
   "row": {
-    "archiving": "正在归档…"
+    "archiving": "正在归档…",
+    "untitledAgent": "未命名代理"
   },
   "status": {
     "needs_input": "需要输入",
@@ -116,8 +117,9 @@
     "filter": "{{name}} 筛选：{{value}}",
     "collapseAll": "折叠所有分区",
     "expandAll": "展开所有分区",
-    "runningAgents_one": "{{count}} 个代理正在运行",
-    "runningAgents_other": "{{count}} 个代理正在运行"
+    "showAgents_one": "显示 {{name}} 中正在运行的 {{count}} 个代理",
+    "showAgents_other": "显示 {{name}} 中正在运行的 {{count}} 个代理",
+    "openAgent": "打开代理 {{name}}"
   },
   "pinned": {
     "title": "置顶",

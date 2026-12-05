@@ -52,6 +52,7 @@ import { indicatorColor } from "./status-indicator";
 import { type FilterOptions, ViewOptionsHeader } from "./view-options";
 import { WorkspaceActionsModal } from "./workspace-actions";
 import { WorkspaceDescriptorFeed } from "./workspace-descriptors";
+import { closeAgentLists } from "./workspace-agents";
 import { WorkspaceRow } from "./workspace-row";
 import { SearchBox } from "./search-box";
 import { type JumpTracker, JumpPills, useJumpToRow } from "./jump-to-active";
@@ -678,6 +679,10 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
   useEffect(() => {
     if (!settings.showSearchField) setQuery("");
   }, [settings.showSearchField]);
+  // Turning the running agents count off closes every agent list, also those of rows not on screen.
+  useEffect(() => {
+    if (!settings.showRunningAgents) closeAgentLists();
+  }, [settings.showRunningAgents]);
   /** undefined: editor closed; null: creating; a group: editing it. */
   const [editing, setEditing] = useState<Group | null | undefined>(undefined);
   /** When creating (`editing` null): the top-level group the new group goes under, or null for a top-level group. */
@@ -1193,6 +1198,7 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
               key={reference.key}
               reference={reference}
               active={active.workspace?.key === reference.key}
+              activeAgentKey={active.agent?.key ?? null}
               navigation={navigation}
               theme={theme}
               settings={settings}
@@ -1466,6 +1472,7 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
                                 <WorkspaceRow
                                   reference={reference}
                                   active={active.workspace?.key === reference.key}
+                                  activeAgentKey={active.agent?.key ?? null}
                                   navigation={navigation}
                                   theme={theme}
                                   settings={settings}
@@ -1516,6 +1523,7 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
                             key={reference.key}
                             reference={reference}
                             active={active.workspace?.key === reference.key}
+                            activeAgentKey={active.agent?.key ?? null}
                             navigation={navigation}
                             theme={theme}
                             settings={settings}
