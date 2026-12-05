@@ -41,7 +41,8 @@
     "weeksAgo": "{{count}}w ago"
   },
   "row": {
-    "archiving": "Archiving…"
+    "archiving": "Archiving…",
+    "untitledAgent": "Untitled agent"
   },
   "status": {
     "needs_input": "needs input",
@@ -116,8 +117,9 @@
     "filter": "{{name}} filter: {{value}}",
     "collapseAll": "Collapse all sections",
     "expandAll": "Expand all sections",
-    "runningAgents_one": "{{count}} agent running",
-    "runningAgents_other": "{{count}} agents running"
+    "showAgents_one": "Show {{count}} running agent in {{name}}",
+    "showAgents_other": "Show {{count}} running agents in {{name}}",
+    "openAgent": "Open agent {{name}}"
   },
   "pinned": {
     "title": "Pinned",

@@ -41,7 +41,8 @@
     "weeksAgo": "{{count}}週間前"
   },
   "row": {
-    "archiving": "アーカイブ中…"
+    "archiving": "アーカイブ中…",
+    "untitledAgent": "無題のエージェント"
   },
   "status": {
     "needs_input": "入力待ち",
@@ -116,8 +117,9 @@
     "filter": "{{name}} フィルター：{{value}}",
     "collapseAll": "すべてのセクションを折りたたむ",
     "expandAll": "すべてのセクションを展開",
-    "runningAgents_one": "{{count}}件のエージェントが実行中",
-    "runningAgents_other": "{{count}}件のエージェントが実行中"
+    "showAgents_one": "{{name}} で実行中のエージェント{{count}}件を表示",
+    "showAgents_other": "{{name}} で実行中のエージェント{{count}}件を表示",
+    "openAgent": "エージェント {{name}} を開く"
   },
   "pinned": {
     "title": "ピン留め",

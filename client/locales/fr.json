@@ -41,7 +41,8 @@
     "weeksAgo": "il y a {{count}} sem"
   },
   "row": {
-    "archiving": "Archivage…"
+    "archiving": "Archivage…",
+    "untitledAgent": "Agent sans titre"
   },
   "status": {
     "needs_input": "attend une saisie",
@@ -116,8 +117,9 @@
     "filter": "Filtre {{name}} : {{value}}",
     "collapseAll": "Replier toutes les sections",
     "expandAll": "Déplier toutes les sections",
-    "runningAgents_one": "{{count}} agent en cours",
-    "runningAgents_other": "{{count}} agents en cours"
+    "showAgents_one": "Afficher {{count}} agent en cours dans {{name}}",
+    "showAgents_other": "Afficher {{count}} agents en cours dans {{name}}",
+    "openAgent": "Ouvrir l’agent {{name}}"
   },
   "pinned": {
     "title": "Épinglés",

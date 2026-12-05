@@ -43,7 +43,8 @@
     "weeksAgo": "{{count}} нед назад"
   },
   "row": {
-    "archiving": "Архивация…"
+    "archiving": "Архивация…",
+    "untitledAgent": "Агент без названия"
   },
   "status": {
     "needs_input": "ждёт ввода",
@@ -120,10 +121,11 @@
     "filter": "Фильтр «{{name}}»: {{value}}",
     "collapseAll": "Свернуть все разделы",
     "expandAll": "Развернуть все разделы",
-    "runningAgents_one": "Выполняется {{count}} агент",
-    "runningAgents_few": "Выполняются {{count}} агента",
-    "runningAgents_many": "Выполняются {{count}} агентов",
-    "runningAgents_other": "Выполняются {{count}} агента"
+    "showAgents_one": "Показать {{count}} работающий агент в рабочей области {{name}}",
+    "showAgents_few": "Показать {{count}} работающих агента в рабочей области {{name}}",
+    "showAgents_many": "Показать {{count}} работающих агентов в рабочей области {{name}}",
+    "showAgents_other": "Показать {{count}} работающего агента в рабочей области {{name}}",
+    "openAgent": "Открыть агента {{name}}"
   },
   "pinned": {
     "title": "Закреплённые",
