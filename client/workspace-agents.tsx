@@ -79,15 +79,13 @@ function useWaitsForPermission(reference: AgentRef): boolean {
   const [waits, setWaits] = useState(false);
   useEffect(() => {
     let stale = false;
-    paseo.agents
-      .ref(reference)
-      .refresh()
-      .then(
-        (result) => {
-          if (!stale) setWaits((result?.agent.pendingPermissions.length ?? 0) > 0);
-        },
-        () => undefined,
-      );
+    void (async () => {
+      // Resolving the agent throws while its host is offline; the last known state stays.
+      try {
+        const result = await paseo.agents.ref(reference).refresh();
+        if (!stale) setWaits((result?.agent.pendingPermissions.length ?? 0) > 0);
+      } catch {}
+    })();
     return () => {
       stale = true;
     };
