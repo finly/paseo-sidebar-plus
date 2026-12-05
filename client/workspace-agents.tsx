@@ -1,7 +1,7 @@
 import type { PluginAgentSnapshot, PluginTheme } from "@getpaseo/plugin";
 import type { AgentRef, PluginSidebarViewProps, WorkspaceRef } from "@getpaseo/plugin/client";
-import { useAgent, useAgents } from "@getpaseo/plugin/client";
-import { memo, useMemo, useSyncExternalStore } from "react";
+import { useAgent, useAgents, usePaseo } from "@getpaseo/plugin/client";
+import { memo, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { DensityMetrics } from "../shared/display-settings";
 import { useT } from "./i18n";
@@ -53,8 +53,6 @@ function selectItem(agent: PluginAgentSnapshot) {
     id: agent.id,
     title: agent.title,
     provider: agent.provider,
-    // A permission request leaves the agent running. The SDK has no pending permission count, so this only
-    // catches providers that report the request as attention; the others show as running.
     needsInput: agent.requiresAttention && agent.attentionReason === "permission",
   };
 }
@@ -69,6 +67,33 @@ function sameItem(left: ReturnType<typeof selectItem> | null, right: ReturnType<
       left.provider === right.provider &&
       left.needsInput === right.needsInput)
   );
+}
+
+/**
+ * Whether the agent waits on a permission request. Such an agent stays running and its snapshot does not
+ * carry the pending requests, so this fetches them from the host, again each time the snapshot changes.
+ */
+function useWaitsForPermission(reference: AgentRef): boolean {
+  const paseo = usePaseo();
+  const updatedAt = useAgent(reference, (agent) => agent.updatedAt);
+  const [waits, setWaits] = useState(false);
+  useEffect(() => {
+    let stale = false;
+    paseo.agents
+      .ref(reference)
+      .refresh()
+      .then(
+        (result) => {
+          if (!stale) setWaits((result?.agent.pendingPermissions.length ?? 0) > 0);
+        },
+        () => undefined,
+      );
+    return () => {
+      stale = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paseo, reference.key, updatedAt]);
+  return waits;
 }
 
 /**
@@ -148,6 +173,7 @@ const AgentItem = memo(function AgentItem({
 }) {
   const t = useT();
   const agent = useAgent(reference, selectItem, sameItem);
+  const waitsForPermission = useWaitsForPermission(reference);
   const agentId = agent?.id ?? null;
   const isChild = useMemo<AgentFilter>(
     () => (item) => agentId !== null && inWorkspace(item) && item.parentAgentId === agentId,
@@ -174,7 +200,7 @@ const AgentItem = memo(function AgentItem({
             reference.key === activeAgentKey ? theme.colors.surface2 : pressed || hovered ? theme.colors.surface1 : "transparent",
         })}
       >
-        <StatusIndicator indicator={agent.needsInput ? "needs_input" : "running"} kind="local_checkout" theme={theme} height={lineHeight} />
+        <StatusIndicator indicator={agent.needsInput || waitsForPermission ? "needs_input" : "running"} kind="local_checkout" theme={theme} height={lineHeight} />
         <Text
           numberOfLines={1}
           style={{
