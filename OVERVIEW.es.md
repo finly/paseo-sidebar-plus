@@ -11,7 +11,7 @@ Sidebar+ es una vista de barra lateral en la que creas grupos para tus proyectos
 
 - **Grupos y subgrupos:** pon los proyectos en grupos, con un nivel de subgrupos, cada uno con un color y un icono o emoji.
 - **Arrastrar para ordenar:** reordena grupos, subgrupos, proyectos y espacios de trabajo fijados, o arrastra un proyecto a otro grupo. En pantallas táctiles, mantén pulsado primero.
-- **Contraer:** los grupos y proyectos contraídos muestran un recuento, y un punto de estado cuando algo requiere atención o está en curso. El botón Contraer todo del encabezado contrae o expande todas las secciones a la vez.
+- **Contraer:** los grupos y proyectos contraídos muestran un recuento, y un punto de estado cuando algo requiere atención o está en curso. El botón Contraer todo del encabezado contrae o expande todas las secciones a la vez. Las secciones también pueden empezar contraídas.
 - **Abrir el primer espacio:** opcional. Un clic en el nombre de un proyecto abre su primer espacio de trabajo, y la flecha contrae el proyecto.
 - **Agrupar por:** proyecto, estado o etiqueta.
 - **Orden:** por nombre, última actividad o fecha de creación, o Manual para arrastrar los espacios de trabajo a un orden guardado. En Manual, Espacios nuevos elige dónde quedan los que no se han arrastrado.
@@ -22,22 +22,27 @@ Sidebar+ es una vista de barra lateral en la que creas grupos para tus proyectos
 - **Estado:** en curso, requiere entrada, atención, listo o fallido.
 - **Línea 1:** el título, cuántos agentes están en ejecución (subagentes incluidos) y la última actividad, cada uno cuando su opción está activada.
 - **Agentes en ejecución:** pulsa el número para ver los agentes en ejecución del espacio de trabajo, con los subagentes bajo su agente principal, y abrir uno.
+- **Título de fila:** el título, el nombre o la rama del espacio de trabajo.
 - **Campos:** rama, proyecto, pull request, comprobaciones, cambios, servicios en ejecución y etiquetas. Pon cada uno en la línea 2 o en la línea 3, u ocúltalo. Las filas fijadas siempre muestran su proyecto.
 - **Pull requests:** número y estado, cuando el host los tiene. Pulsa un pull request con enlace para abrirlo en el navegador.
+- **Comprobaciones:** con texto, solo con icono u ocultas.
 - **Servicios:** servicios en ejecución, con puertos cuando estén disponibles.
 - **Filas cortas:** las líneas vacías se ocultan, así que los espacios de trabajo sencillos ocupan una sola línea.
+- **Espacios en segundo plano:** ocultos salvo que actives Mostrar espacios en segundo plano.
 
 ## Buscar
 
-- **Búsqueda:** coincide con título, rama, proyecto, etiqueta y host.
+- **Búsqueda:** coincide con título, rama, proyecto, etiqueta y host. El campo de búsqueda se puede desactivar en Preferencias de vista.
 - **Filtros:** por host, proyecto o etiqueta.
 - **Ir al actual:** vuelve a mostrar el espacio de trabajo abierto y expande su grupo si hace falta.
+- **Ir al más reciente:** muestra el espacio de trabajo con la actividad más reciente.
 - **Encabezados fijos:** mantienen a la vista el grupo y el proyecto actuales en la web y en el escritorio.
 
 ## Acciones
 
 - **Menú del espacio de trabajo:** copiar ruta o rama, renombrar, fijar, etiquetas y archivar con un paso de confirmación.
 - **Menú del proyecto:** nuevo espacio de trabajo, copiar ruta, color e icono, mover a un grupo y archivar espacios de trabajo.
+- **Menú del grupo:** editar, nuevo subgrupo, mover un subgrupo a otro grupo o convertirlo en grupo principal, contraer o expandir todos los proyectos y eliminar.
 - **Archivado en bloque:** archiva a la vez muchos espacios de trabajo de un proyecto, con selecciones rápidas para los listos, fusionados e inactivos. Los espacios de trabajo en curso, que requieren entrada, fijados o abiertos en ese momento, y los que tienen un pull request abierto o en borrador, no se seleccionan por defecto.
 
 ## Acceso a datos

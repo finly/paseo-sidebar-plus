@@ -11,7 +11,7 @@ Sidebar+ is a sidebar view where you create groups for your projects, or group w
 
 - **Groups and subgroups:** put projects in groups, one subgroup level deep, each with a color and an icon or emoji.
 - **Drag to arrange:** reorder groups, subgroups, projects, and Pinned workspaces, or drag a project into another group. On touch, long-press first.
-- **Collapse:** collapsed groups and projects show a count, plus a status dot when work needs attention or is running. Collapse all in the header folds or opens every section at once.
+- **Collapse:** collapsed groups and projects show a count, plus a status dot when work needs attention or is running. Collapse all in the header folds or opens every section at once. Sections can also start collapsed.
 - **Open top workspace:** optional. A click on a project name opens its top workspace, and the chevron folds the project.
 - **Group by:** project, status, or label.
 - **Order:** by name, last activity, or creation date, or Manual to drag workspaces into a saved order. In Manual, New workspaces picks where undragged ones sit.
@@ -22,22 +22,27 @@ Sidebar+ is a sidebar view where you create groups for your projects, or group w
 - **Status:** running, needs input, attention, done, or failed.
 - **Line 1:** the title, how many agents are running (sub-agents included), and last activity, each when its option is on.
 - **Running agents:** press the count to list the agents running in the workspace, with sub-agents under their parent, and open one.
+- **Row title:** the workspace title, name, or branch.
 - **Fields:** branch, project, pull request, checks, diff stats, running services, and labels. Put each on line 2 or line 3, or hide it. Pinned rows keep their project visible.
 - **Pull requests:** number and state, when the host has them. Press a pull request with a link to open it in your browser.
+- **Checks:** shown with text, as an icon only, or hidden.
 - **Services:** running services, with ports when available.
 - **Short rows:** empty lines collapse, so simple workspaces stay one line tall.
+- **Background workspaces:** hidden unless you turn on Show background workspaces.
 
 ## Find
 
-- **Search:** matches title, branch, project, label, and host.
+- **Search:** matches title, branch, project, label, and host. The search field can be turned off in Display preferences.
 - **Filters:** by host, project, or label.
 - **Jump to current:** brings the open workspace back into view and expands its group if needed.
+- **Jump to latest:** brings the most recently active workspace into view.
 - **Sticky headings:** keep the current group and project in view on web and desktop.
 
 ## Act
 
 - **Workspace menu:** copy path or branch, rename, pin, labels, and archive with a confirm step.
 - **Project menu:** new workspace, copy path, color and icon, move to group, and archive workspaces.
+- **Group menu:** edit, new subgroup, move a subgroup to another group or make it a top-level group, collapse or expand all projects, and delete.
 - **Bulk archive:** archive many workspaces from a project at once, with quick picks for done, merged, and idle workspaces. Running, needs input, pinned, and currently open workspaces, and those with an open or draft PR, are unselected by default.
 
 ## Data access
