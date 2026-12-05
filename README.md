@@ -43,9 +43,11 @@ You can switch back to the default sidebar in that same setting.
 
 - **Groups and subgroups**, one level deep, each with a color and an icon or emoji.
 - **Drag and drop** groups, subgroups, projects, and Pinned. Long-press on touch.
-- **Manual order** for workspaces, saved per project.
+- **Order** workspaces by name, last activity, or creation date, or drag them into a manual order saved per project.
+- **Caps** per section: show the newest few workspaces and hide ones untouched for a set number of days. The rest sit behind a Show more row.
+- **Open top workspace**, optional: a click on a project name opens its top workspace.
 - **Pinned** section with its own color and icon.
-- **Collapse** groups and projects. They show a count, plus a status dot when work needs attention or is running.
+- **Collapse** groups and projects. They show a count, plus a status dot when work needs attention or is running. Collapse all in the header folds or opens every section, and sections can start collapsed.
 
 ![Group editor with colors, icons, and an emoji](assets/03-group-editor.png)
 
@@ -55,19 +57,22 @@ You can switch back to the default sidebar in that same setting.
 
 - **Status** for running, needs input, attention, done, and failed.
 - **Pull request** number and state: open, draft, merged, or closed. Press it to open the PR.
-- **Checks** as passed, pending, or failed count.
+- **Checks** as passed, pending, or failed count. Show them with text, as an icon only, or hide them.
 - **Diff stats**, **running services** (with ports when available), and **labels**.
 - **Running agents** per workspace, sub-agents included, on by default. Press the count to list them and open one.
 - **Last activity** time, on by default.
+- **Row title** from the workspace title, name, or branch.
+- **Background workspaces** stay hidden unless you turn them on.
 - **Compact rows** that shrink to one line when there is nothing more to show.
 
 ![Grouped by status, with pull requests, checks, diff stats, and services on each row](assets/05-group-by-status.png)
 
 ## Find
 
-- **Search** by title, branch, project, label, or host.
+- **Search** by title, branch, project, label, or host. The search field can be turned off.
 - **Filters** by host, project, or label.
 - **Jump to current** brings the open workspace back into view.
+- **Jump to latest** brings the most recently active workspace into view.
 - **Sticky headings** on web and desktop.
 - **Group by** project, status, or label.
 
@@ -76,7 +81,7 @@ You can switch back to the default sidebar in that same setting.
 ## Act
 
 - **Workspace menu:** copy path or branch, rename, pin, labels, archive.
-- **Group menu:** edit, new subgroup, collapse or expand all, delete.
+- **Group menu:** edit, new subgroup, move a subgroup to another group or make it top-level, collapse or expand all, delete.
 - **Project:** start a workspace with the **+** button. Open its menu to move or style the project, copy its path, or archive workspaces.
 
 ![Workspace menu](assets/07-workspace-menu.png)
