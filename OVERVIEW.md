@@ -13,6 +13,7 @@ Sidebar+ is a sidebar view where you create groups for your projects, or group w
 - **Drag to arrange:** reorder groups, subgroups, projects, and Pinned workspaces, or drag a project into another group. On touch, long-press first.
 - **Collapse:** collapsed groups and projects show a count, plus a status dot when work needs attention or is running. Collapse all in the header folds or opens every section at once. Sections can also start collapsed.
 - **Open top workspace:** optional. A click on a project name opens its top workspace, and the chevron folds the project.
+- **Project icons:** optional. Project names show Paseo's own project icon, uploaded in Paseo's project settings or found in the repository, in place of the Sidebar+ icon. Projects without one keep their Sidebar+ icon.
 - **Group by:** project, status, or label.
 - **Order:** by name, last activity, or creation date, or Manual to drag workspaces into a saved order. In Manual, New workspaces picks where undragged ones sit.
 - **Caps:** show the newest few workspaces per project or label section, and hide ones untouched for a set number of days. The rest sit behind a Show more row, the header count stays the full one, the open workspace always shows, and searching or filtering ignores the caps.
@@ -48,6 +49,7 @@ Sidebar+ is a sidebar view where you create groups for your projects, or group w
 ## Data access
 
 - Reads workspaces, projects, agents, and hosts from your connected Paseo hosts. This includes pull request, checks, and service details.
+- With Paseo project icons on, reads the project's icon image on the host: the one uploaded in Paseo's project settings, or an icon file in the project folder.
 - Changes a workspace (rename, pin, labels, archive) only when you choose that action.
 - Groups, project order, heading colors and icons, display preferences, and manual workspace and Pinned order are saved in plugin settings on the Paseo host and shared by its devices.
 - Filters and collapsed state are saved on each device.
