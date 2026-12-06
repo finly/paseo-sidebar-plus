@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { readFile, readdir, stat } from "node:fs/promises";
+import { readFile, readdir, realpath, stat } from "node:fs/promises";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import type { RpcInput, RpcOutput } from "@getpaseo/plugin";
 import type { PluginHandlerContext } from "@getpaseo/plugin/server";
 import type { projectIconRpc } from "../shared/project-icon";
@@ -10,6 +10,7 @@ import type { projectIconRpc } from "../shared/project-icon";
  * Plugins get no icon image from Paseo, only a revision that holds the SHA-256 of the icon Paseo shows.
  * So the files Paseo could have taken the icon from are read here, and only bytes with that hash are
  * returned: a file Paseo did not pick, or picks differently in a later version, yields no icon.
+ * The project's folder and that hash are taken from Paseo's project list, never from the caller.
  */
 
 /** File names Paseo detects as a project icon. */
@@ -56,8 +57,22 @@ async function iconFiles(dir: string, depth: number): Promise<string[]> {
   return paths;
 }
 
+/** The bytes of a detected icon file, or null: too large, not a file, or a link takes it out of the project `root`. */
+async function iconBytes(path: string, root: string): Promise<Buffer | null> {
+  try {
+    const real = await realpath(path);
+    if (!real.startsWith(root + sep)) return null;
+    const file = await stat(real);
+    return file.isFile() && file.size <= MAX_DETECTED_BYTES ? await readFile(real) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The icon Paseo detected in the project folder. */
 async function detectedIcon(rootPath: string, hash: string): Promise<string | null> {
+  const root = await realpath(rootPath).catch(() => null);
+  if (root === null) return null;
   const bases = [rootPath];
   for (const parent of ["packages", "apps"]) {
     for (const entry of await readdir(join(rootPath, parent), { withFileTypes: true }).catch(() => [])) {
@@ -68,9 +83,7 @@ async function detectedIcon(rootPath: string, hash: string): Promise<string | nu
     const paths = await iconFiles(base, 0);
     for (const dir of ICON_DIRS) paths.push(...(await iconFiles(join(base, dir), 2)));
     for (const path of paths) {
-      const bytes = await stat(path)
-        .then((file) => (file.isFile() && file.size <= MAX_DETECTED_BYTES ? readFile(path) : null))
-        .catch(() => null);
+      const bytes = await iconBytes(path, root);
       for (const image of bytes ? [bytes, ...pngFrames(bytes)] : []) {
         const icon = matching(image, hash);
         if (icon) return icon;
@@ -89,17 +102,17 @@ async function uploadedIcon(projectId: string, hash: string): Promise<string | n
 }
 
 export async function projectIcon(
-  { projectId, rootPath, revision }: RpcInput<typeof projectIconRpc>,
+  { projectId, revision }: RpcInput<typeof projectIconRpc>,
   { paseo }: PluginHandlerContext,
 ): Promise<RpcOutput<typeof projectIconRpc>> {
-  if (revision.startsWith("automatic:")) {
-    return { icon: await detectedIcon(rootPath, revision.slice("automatic:".length)) };
-  }
-  // An uploaded icon. The app's revision for it may not be the hash, so the hash comes from Paseo's
-  // project list, where the project must be the one the app asks about.
+  // The project must be in Paseo's project list and be the one the app asks about: `revision` is the
+  // list's icon revision or, for an uploaded icon, its upload revision. No icon for anything else.
   const { projects } = await paseo.projects.list();
   const project = projects.find((item) => item.projectId === projectId);
-  const [source, hash] = (project?.projectIconRevision ?? "").split(":");
   const known = project?.projectIconRevision === revision || project?.projectCustomIconRevision === revision;
-  return { icon: known && source === "custom" && hash ? await uploadedIcon(projectId, hash) : null };
+  if (!project || !known) return { icon: null };
+  const [source, hash] = (project.projectIconRevision ?? "").split(":");
+  if (!hash) return { icon: null };
+  if (source === "automatic") return { icon: await detectedIcon(project.projectRootPath, hash) };
+  return { icon: source === "custom" ? await uploadedIcon(projectId, hash) : null };
 }
