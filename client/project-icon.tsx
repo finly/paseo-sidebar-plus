@@ -20,16 +20,15 @@ function drawable(icon: string): boolean {
  */
 function useProjectIcon(reference: ProjectRef, enabled: boolean): string | null {
   const revision = useProject(reference, (project) => project.iconRevision);
-  const rootPath = useProject(reference, (project) => project.rootPath);
   const getIcon = useRpc(projectIconRpc);
   const [, setLoads] = useState(0);
   // "automatic:none:…" is Paseo's revision for a project without an icon.
-  const wanted = enabled && revision && rootPath && !revision.startsWith("automatic:none");
+  const wanted = enabled && revision && !revision.startsWith("automatic:none");
   const key = wanted ? `${reference.key}\n${revision}` : null;
   useEffect(() => {
-    if (key === null || !revision || !rootPath || loaded.has(key)) return;
+    if (key === null || !revision || loaded.has(key)) return;
     let current = true;
-    getIcon({ projectId: reference.id, rootPath, revision }).then(
+    getIcon({ projectId: reference.id, revision }).then(
       ({ icon }) => {
         loaded.set(key, icon && drawable(icon) ? icon : null);
         if (current) setLoads((count) => count + 1);
@@ -40,7 +39,7 @@ function useProjectIcon(reference: ProjectRef, enabled: boolean): string | null 
     return () => {
       current = false;
     };
-  }, [key, reference, revision, rootPath, getIcon]);
+  }, [key, reference, revision, getIcon]);
   return key === null ? null : (loaded.get(key) ?? null);
 }
 
