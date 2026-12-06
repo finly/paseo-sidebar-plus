@@ -56,6 +56,10 @@ export type SortOrder = (typeof SORT_ORDERS)[number];
 export const PROJECT_CLICK_ACTIONS = ["off", "single"] as const;
 export type ProjectClickAction = (typeof PROJECT_CLICK_ACTIONS)[number];
 
+/** Project heading icons: the Sidebar+ icon, or Paseo's own project icon where the project has one. */
+export const PROJECT_ICON_SOURCES = ["sidebarPlus", "paseo"] as const;
+export type ProjectIconSource = (typeof PROJECT_ICON_SOURCES)[number];
+
 /** Density: text size, row height, and workspace indentation. "default" matches the dense layout. */
 export const TEXT_SIZES = ["small", "default", "large"] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
@@ -149,6 +153,8 @@ export const displaySettings = defineSettings({
     manualOrder: z.boolean().default(false),
     /** Clicking a project header: "off" toggles collapse; "single" opens the top workspace (the chevron toggles). */
     openTopWorkspaceOn: z.enum(PROJECT_CLICK_ACTIONS).default("off").catch("off"),
+    /** "paseo" draws Paseo's own project icon on project headings; projects without one keep their Sidebar+ icon. */
+    projectIcons: z.enum(PROJECT_ICON_SOURCES).default("sidebarPlus").catch("sidebarPlus"),
     /** With projects on several hosts: split ungrouped projects by host and tag grouped projects with their host. */
     showHosts: z.boolean().default(true),
     /** Host tag color per host, keyed by server id; unset hosts use the accent. */

@@ -10,6 +10,7 @@ import {
   type HostColor,
   type Indentation,
   type ProjectClickAction,
+  type ProjectIconSource,
   type RowField,
   type RowHeight,
   type SortOrder,
@@ -77,6 +78,11 @@ const ORDER_OPTIONS: readonly Option<OrderValue>[] = [...SORT_OPTIONS, { label: 
 const OPEN_TOP_OPTIONS: readonly Option<ProjectClickAction>[] = [
   { label: "options.off", value: "off" },
   { label: "options.on", value: "single" },
+];
+
+const PROJECT_ICON_OPTIONS: readonly Option<ProjectIconSource>[] = [
+  { label: "options.sidebarPlus", value: "sidebarPlus" },
+  { label: "options.paseo", value: "paseo" },
 ];
 
 const TEXT_SIZE_OPTIONS: readonly Option<TextSize>[] = [
@@ -1129,6 +1135,16 @@ export function ViewOptionsHeader({
                   options={OPEN_TOP_OPTIONS}
                   value={settings.openTopWorkspaceOn}
                   onChange={(value) => void setOption("openTopWorkspaceOn", value)}
+                  disabled={disabled || settings.grouping !== "project"}
+                  theme={theme}
+                />
+              </OptionRow>
+              <OptionRow label={t("options.projectIcons")} theme={theme}>
+                <Segmented
+                  label={t("options.projectIcons")}
+                  options={PROJECT_ICON_OPTIONS}
+                  value={settings.projectIcons}
+                  onChange={(value) => void setOption("projectIcons", value)}
                   disabled={disabled || settings.grouping !== "project"}
                   theme={theme}
                 />
