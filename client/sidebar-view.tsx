@@ -1,6 +1,6 @@
 import type { PluginWorkspaceSnapshot, WorkspaceIndicator } from "@getpaseo/plugin";
 import type { PluginSidebarViewProps } from "@getpaseo/plugin/client";
-import { type WorkspaceRef, useHosts, useProjects, useWorkspaces } from "@getpaseo/plugin/client";
+import { type ProjectRef, type WorkspaceRef, useHosts, useProjects, useWorkspaces } from "@getpaseo/plugin/client";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@getpaseo/plugin/client/ui";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
@@ -42,6 +42,7 @@ import { type MessageKey, useT } from "./i18n";
 import { useGroups } from "./groups";
 import { GroupMenuModal } from "./group-menu";
 import { MoveGroupModal, MoveProjectModal, type ProjectTarget } from "./move-project";
+import { ProjectMark } from "./project-icon";
 import { ProjectMenuModal, type ProjectMenuTarget } from "./project-menu";
 import { BulkArchiveModal } from "./bulk-archive";
 import { applyStoredOrder, moveKey } from "../shared/pinned-order";
@@ -214,11 +215,13 @@ function HeadingButton({
 }
 
 /**
- * A project heading: collapse chevron, Sidebar+ icon, name (tinted by its color), optional host tag, workspace count, then + (new workspace)
+ * A project heading: collapse chevron, Sidebar+ or Paseo icon, name (tinted by its color), optional host tag, workspace count, then + (new workspace)
  * and ⋯ (menu) buttons, always shown.
  */
 function ProjectHeader({
   title,
+  reference,
+  paseoIcon,
   appearance,
   hostTag,
   hostColor,
@@ -238,6 +241,10 @@ function ProjectHeader({
   lineHeight,
 }: {
   title: string;
+  /** The project, to read its Paseo icon; null while Paseo does not list it. */
+  reference: ProjectRef | null;
+  /** Draw Paseo's own project icon instead of the Sidebar+ icon, where the project has one. */
+  paseoIcon: boolean;
   /** Sidebar+ icon and color for the project; none keeps the muted default. */
   appearance: Appearance;
   /** Host label shown after the name when projects span several hosts; null hides it. */
@@ -281,7 +288,11 @@ function ProjectHeader({
   /** Everything after the chevron: mark, title, host tag, status dot, count, and the row's own buttons. */
   const heading = (
     <>
-      <HeadingMark appearance={appearance} theme={theme} fontSize={fontSize} />
+      {reference ? (
+        <ProjectMark reference={reference} paseoIcon={paseoIcon} appearance={appearance} theme={theme} fontSize={fontSize} />
+      ) : (
+        <HeadingMark appearance={appearance} theme={theme} fontSize={fontSize} />
+      )}
       <Text
         numberOfLines={1}
         style={{
@@ -1167,6 +1178,8 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
     const header = (
       <ProjectHeader
         title={title}
+        reference={projectRef}
+        paseoIcon={settings.projectIcons === "paseo"}
         appearance={projectAppearance(key)}
         hostTag={showHost ? hostLabel(projectHost(project)) : null}
         hostColor={hostColorValue(settings.hostColors[projectHost(project)] ?? "accent", theme)}

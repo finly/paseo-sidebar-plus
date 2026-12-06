@@ -46,6 +46,7 @@ You can switch back to the default sidebar in that same setting.
 - **Order** workspaces by name, last activity, or creation date, or drag them into a manual order saved per project.
 - **Caps** per section: show the newest few workspaces and hide ones untouched for a set number of days. The rest sit behind a Show more row.
 - **Open top workspace**, optional: a click on a project name opens its top workspace.
+- **Paseo project icons**, optional: project names show the icon Paseo uses for the project, uploaded in its project settings or found in the repository. Projects without one keep their Sidebar+ icon.
 - **Pinned** section with its own color and icon.
 - **Collapse** groups and projects. They show a count, plus a status dot when work needs attention or is running. Collapse all in the header folds or opens every section, and sections can start collapsed.
 
