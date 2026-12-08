@@ -103,6 +103,7 @@ With projects on several hosts:
 
 - **Ungrouped projects** split by host.
 - **Host tags** on grouped projects, with a color per host.
+- **Workspace host names** on row line 2 or 3, independently of project host tags.
 
 ## Your language, your theme
 

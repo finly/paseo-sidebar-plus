@@ -198,7 +198,8 @@
     "checks": "チェック",
     "services": "サービス",
     "labels": "ラベル",
-    "diffStats": "差分統計"
+    "diffStats": "差分統計",
+    "host": "ホスト"
   },
   "filter": {
     "host": "ホスト",

@@ -16,6 +16,7 @@ export const ROW_FIELDS = [
   "diffStats",
   "services",
   "labels",
+  "host",
 ] as const;
 export type RowField = (typeof ROW_FIELDS)[number];
 
@@ -27,6 +28,7 @@ export const DEFAULT_FIELD_PLACEMENTS: Readonly<Record<RowField, FieldPlacement>
   services: "line3",
   labels: "line3",
   diffStats: "line3",
+  host: "hidden",
 };
 
 /** Host tag color: none (muted text, no fill), the theme accent, or one of the named group colors. */
@@ -142,6 +144,7 @@ export const displaySettings = defineSettings({
         services: placement.default(DEFAULT_FIELD_PLACEMENTS.services),
         labels: placement.default(DEFAULT_FIELD_PLACEMENTS.labels),
         diffStats: placement.default(DEFAULT_FIELD_PLACEMENTS.diffStats),
+        host: placement.default(DEFAULT_FIELD_PLACEMENTS.host),
       })
       .default({ ...DEFAULT_FIELD_PLACEMENTS }),
     title: z.enum(TITLE_SOURCES).default("title"),

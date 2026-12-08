@@ -198,7 +198,8 @@
     "checks": "Checks",
     "services": "Services",
     "labels": "Labels",
-    "diffStats": "Diff stats"
+    "diffStats": "Diff stats",
+    "host": "Host"
   },
   "filter": {
     "host": "Host",

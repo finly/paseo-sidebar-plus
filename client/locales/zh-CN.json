@@ -198,7 +198,8 @@
     "checks": "检查",
     "services": "服务",
     "labels": "标签",
-    "diffStats": "差异统计"
+    "diffStats": "差异统计",
+    "host": "主机"
   },
   "filter": {
     "host": "主机",

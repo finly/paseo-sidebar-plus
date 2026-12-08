@@ -204,7 +204,8 @@
     "checks": "Проверки",
     "services": "Сервисы",
     "labels": "Метки",
-    "diffStats": "Изменения"
+    "diffStats": "Изменения",
+    "host": "Хост"
   },
   "filter": {
     "host": "Хост",

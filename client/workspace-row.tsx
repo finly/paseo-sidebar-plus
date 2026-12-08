@@ -120,6 +120,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
   navigation,
   theme,
   settings,
+  hostLabel,
   fieldValues = EMPTY_VALUES,
   pinned = false,
   indent,
@@ -133,6 +134,8 @@ export const WorkspaceRow = memo(function WorkspaceRow({
   navigation: Navigation;
   theme: PluginTheme;
   settings: DisplaySettings;
+  /** Connected host's display name, or its server id when the host is offline. */
+  hostLabel: string;
   /** Extra field content (for example from richer data feeds); overrides snapshot fields. */
   fieldValues?: RowFieldValues;
   /** In the Pinned section: no project heading above, so the row sits flush and names its project. */
@@ -181,8 +184,8 @@ export const WorkspaceRow = memo(function WorkspaceRow({
       additions > 0 || deletions > 0 ? (
         <DiffStats additions={additions} deletions={deletions} theme={theme} metrics={metrics} />
       ) : null;
-    return { ...text, diffStats, ...labels, ...pullRequest, ...services, ...fieldValues };
-  }, [snapshot, now, additions, deletions, theme, metrics, labels, pullRequest, services, fieldValues]);
+    return { ...text, host: hostLabel, diffStats, ...labels, ...pullRequest, ...services, ...fieldValues };
+  }, [snapshot, now, hostLabel, additions, deletions, theme, metrics, labels, pullRequest, services, fieldValues]);
   const lastActivity = settings.showLastActivity && snapshot ? lastActivityText(snapshot, now, t) : null;
   const runningAgents = useRunningAgentCount(reference, settings.showRunningAgents);
   const listOpen = useAgentListOpen(reference.key);

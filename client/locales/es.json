@@ -198,7 +198,8 @@
     "checks": "Comprobaciones",
     "services": "Servicios",
     "labels": "Etiquetas",
-    "diffStats": "Cambios"
+    "diffStats": "Cambios",
+    "host": "Host"
   },
   "filter": {
     "host": "Host",

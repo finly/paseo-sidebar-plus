@@ -1215,6 +1215,7 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
               navigation={navigation}
               theme={theme}
               settings={settings}
+              hostLabel={hostLabel(reference.hostId)}
               pressProps={rowDrag ? pressProps : undefined}
               onMenu={setMenuFor}
             />
@@ -1489,6 +1490,7 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
                                   navigation={navigation}
                                   theme={theme}
                                   settings={settings}
+                                  hostLabel={hostLabel(reference.hostId)}
                                   pinned
                                   // Lines up with the chevrons of projects nested under a group.
                                   indent={HEADING_INSET + nestIndent}
@@ -1540,6 +1542,7 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
                             navigation={navigation}
                             theme={theme}
                             settings={settings}
+                            hostLabel={hostLabel(reference.hostId)}
                             onMenu={setMenuFor}
                           />,
                           reference.key,
