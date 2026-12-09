@@ -68,12 +68,17 @@ const tilt = sway.interpolate({
   outputRange: swaySteps.map((step) => `${(Math.sin(step * 2 * Math.PI) * SWAY_DEGREES).toFixed(2)}deg`),
 });
 
-function Sway({ children }: { children: ReactNode }) {
+/**
+ * Sways its children while `active`. Always mounted, so the mark inside (an avatar image or a sprite of views)
+ * is not unmounted, reloaded and flickering when the bot starts or stops working.
+ */
+function Sway({ active, children }: { active: boolean; children: ReactNode }) {
   useEffect(() => {
+    if (!active) return;
     acquireSway();
     return releaseSway;
-  }, []);
-  return <Animated.View style={{ transform: [{ rotate: tilt }] }}>{children}</Animated.View>;
+  }, [active]);
+  return <Animated.View style={{ transform: [{ rotate: active ? tilt : "0deg" }] }}>{children}</Animated.View>;
 }
 
 /** The avatar is a little larger than the text, as a project icon is, so its face stays readable. */
@@ -103,7 +108,7 @@ export const BotBadge = memo(function BotBadge({
   );
   return (
     <View accessibilityLabel={t("a11y.bot")} style={{ flexShrink: 0, alignItems: "center", justifyContent: "center" }}>
-      {working ? <Sway>{mark}</Sway> : mark}
+      <Sway active={working}>{mark}</Sway>
     </View>
   );
 });

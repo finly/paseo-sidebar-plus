@@ -12,12 +12,17 @@ import type { BotAvatar, botAvatarsRpc } from "../shared/bot-avatars";
  */
 const SETTINGS_FILE = ["plugin-settings", "paseo-bots", "bots.json"];
 /** Larger pictures (a data: URI pasted as the bot's image) fall back to the generated face. */
-const MAX_IMAGE_URL = 256 * 1024;
+const MAX_IMAGE_URL = 64 * 1024;
 
 type Bots = RpcOutput<typeof botAvatarsRpc>["bots"];
 
 let cached: { path: string; mtimeMs: number; size: number; bots: Bots } | null = null;
 
+/**
+ * This host's file only. Plugin RPCs reach the host whose Sidebar+ draws the sidebar, so a bot whose settings
+ * live only on another host is not listed and its rows show the robot. That is accepted: bot ids are UUIDs, so
+ * avatars of different hosts never get mixed up, and a bot stored here but running elsewhere still has its avatar.
+ */
 function settingsPath(): string {
   return join(process.env.PASEO_HOME ?? join(homedir(), ".paseo"), ...SETTINGS_FILE);
 }
@@ -53,13 +58,14 @@ export async function botAvatars(): Promise<RpcOutput<typeof botAvatarsRpc>> {
   const file = await stat(path).catch(() => null);
   if (!file?.isFile()) return { bots: [] };
   if (cached?.path === path && cached.mtimeMs === file.mtimeMs && cached.size === file.size) return { bots: cached.bots };
-  const text = await readFile(path, "utf8").catch(() => null);
-  let bots: Bots = [];
+  // A failed read or parse (say, caught mid-write) is not cached: the next call reads the file again.
+  let document: unknown;
   try {
-    bots = text === null ? [] : botsOf(JSON.parse(text));
+    document = JSON.parse(await readFile(path, "utf8"));
   } catch {
-    bots = [];
+    return { bots: [] };
   }
+  const bots = botsOf(document);
   cached = { path, mtimeMs: file.mtimeMs, size: file.size, bots };
   return { bots };
 }
