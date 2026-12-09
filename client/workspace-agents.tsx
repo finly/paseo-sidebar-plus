@@ -4,6 +4,7 @@ import { useAgent, useAgents, usePaseo } from "@getpaseo/plugin/client";
 import { memo, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { DensityMetrics } from "../shared/display-settings";
+import { BotBadge, isBotAgent } from "./bot-badge";
 import { useT } from "./i18n";
 import { StatusIndicator } from "./status-indicator";
 
@@ -53,6 +54,8 @@ function selectItem(agent: PluginAgentSnapshot) {
     id: agent.id,
     title: agent.title,
     provider: agent.provider,
+    bot: isBotAgent(agent),
+    working: isRunning(agent),
     needsInput: agent.requiresAttention && agent.attentionReason === "permission",
   };
 }
@@ -65,6 +68,8 @@ function sameItem(left: ReturnType<typeof selectItem> | null, right: ReturnType<
       left.id === right.id &&
       left.title === right.title &&
       left.provider === right.provider &&
+      left.bot === right.bot &&
+      left.working === right.working &&
       left.needsInput === right.needsInput)
   );
 }
@@ -199,6 +204,7 @@ const AgentItem = memo(function AgentItem({
         })}
       >
         <StatusIndicator indicator={agent.needsInput || waitsForPermission ? "needs_input" : "running"} kind="local_checkout" theme={theme} height={lineHeight} />
+        {agent.bot ? <BotBadge working={agent.working} theme={theme} size={metrics.secondaryFontSize} /> : null}
         <Text
           numberOfLines={1}
           style={{

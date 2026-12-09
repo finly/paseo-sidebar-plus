@@ -89,6 +89,7 @@
   },
   "a11y": {
     "status": "Status: {{status}}",
+    "bot": "Bot",
     "label": "Label {{name}}",
     "service": "Service {{label}}",
     "serviceUnhealthy": "Service {{label}}, unhealthy",

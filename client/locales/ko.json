@@ -89,6 +89,7 @@
   },
   "a11y": {
     "status": "상태: {{status}}",
+    "bot": "봇",
     "label": "레이블 {{name}}",
     "service": "서비스 {{label}}",
     "serviceUnhealthy": "서비스 {{label}}, 비정상",
