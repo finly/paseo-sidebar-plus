@@ -29,6 +29,7 @@ import { useEscapeKey } from "./web";
 const FIELD_LABELS: Record<RowField, MessageKey> = {
   branch: "fields.branch",
   project: "fields.project",
+  host: "fields.host",
   pullRequest: "fields.pullRequest",
   checks: "fields.checks",
   services: "fields.services",
@@ -1070,6 +1071,13 @@ export function ViewOptionsHeader({
           <View>
             <SectionTitle title={t("options.projectSection")} theme={theme} />
             <View style={{ paddingLeft: SECTION_INDENT }}>
+              <SwitchRow
+                label={t("options.aggregateHosts")}
+                value={settings.aggregateHosts}
+                onChange={(value) => void setOption("aggregateHosts", value)}
+                disabled={disabled}
+                theme={theme}
+              />
               <SwitchRow
                 label={t("options.showHosts")}
                 value={settings.showHosts}

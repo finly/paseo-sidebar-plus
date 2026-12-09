@@ -223,9 +223,7 @@ function ProjectHeader({
   reference,
   paseoIcon,
   appearance,
-  hostTag,
-  hostColor,
-  hostFill,
+  hostTags,
   collapsed,
   count,
   status,
@@ -247,12 +245,8 @@ function ProjectHeader({
   paseoIcon: boolean;
   /** Sidebar+ icon and color for the project; none keeps the muted default. */
   appearance: Appearance;
-  /** Host label shown after the name when projects span several hosts; null hides it. */
-  hostTag: string | null;
-  /** Host tag text, icon, and faded fill color. */
-  hostColor: string;
-  /** Draw the faded fill behind the host tag; off for the "none" color. */
-  hostFill: boolean;
+  /** Every host associated with this logical project, shown after its name when Show hosts is on. */
+  hostTags: readonly { name: string; color: string; fill: boolean }[];
   /** Directly under a group heading: less space above. */
   tight: boolean;
   collapsed: boolean;
@@ -296,8 +290,10 @@ function ProjectHeader({
       <Text
         numberOfLines={1}
         style={{
-          flex: 1,
+          flexShrink: 1,
           minWidth: 0,
+          // Preserve the project name when several host badges share the heading; keep trailing controls right-aligned.
+          marginRight: "auto",
           color: headingNameColor(appearance, theme, theme.colors.foregroundMuted),
           fontSize,
           lineHeight,
@@ -306,9 +302,9 @@ function ProjectHeader({
       >
         {title}
       </Text>
-      {hostTag ? (
-        <HostTag name={hostTag} color={hostColor} fill={hostFill} fontSize={fontSize} lineHeight={lineHeight} />
-      ) : null}
+      {hostTags.map((host) => (
+        <HostTag key={host.name} name={host.name} color={host.color} fill={host.fill} fontSize={fontSize} lineHeight={lineHeight} />
+      ))}
       {collapsed ? <UrgentDot indicator={status} theme={theme} /> : null}
       <CountChip count={count} theme={theme} />
       {onNewWorkspace ? (
@@ -676,14 +672,17 @@ function SidebarPlusViewContent({
       ),
     [descriptors],
   );
-  const identityOfRefKey = useCallback((key: string) => rawProjectIdentity({ identityByProjectKey, aliasesByIdentity }, key), [identityByProjectKey, aliasesByIdentity]);
   const identityOfPersistedKey = useCallback(
     (key: string) => persistedProjectIdentity({ identityByProjectKey, aliasesByIdentity }, key),
     [identityByProjectKey, aliasesByIdentity],
   );
-  const identityOf = useCallback((workspace: Snapshot) => identityOfRefKey(workspace.project.key), [identityOfRefKey]);
   const { state, filters: storedFilters, clearFilters, setOption } = useDisplaySettings(identityOfPersistedKey);
   const settings = state.status === "ready" ? state.values : DEFAULT_SETTINGS;
+  const identityOfRefKey = useCallback(
+    (key: string) => (settings.aggregateHosts ? rawProjectIdentity({ identityByProjectKey, aliasesByIdentity }, key) : key),
+    [settings.aggregateHosts, identityByProjectKey, aliasesByIdentity],
+  );
+  const identityOf = useCallback((workspace: Snapshot) => identityOfRefKey(workspace.project.key), [identityOfRefKey]);
   const groupByProject = useCallback(
     (workspace: Snapshot) => ({ key: identityOf(workspace), title: workspace.projectDisplayName }),
     [identityOf],
@@ -997,7 +996,12 @@ function SidebarPlusViewContent({
     projects.filter((project) => topGroupOfProject(groupsDoc, String(project.key))?.id === groupId);
   /** The first workspace's host anchors ungrouped ordering; merged projects can span several hosts. */
   const projectHost = (project: (typeof projects)[number]) => project.items[0]?.hostId ?? "";
-  const multiHost = settings.showHosts && new Set(projects.map(projectHost)).size > 1;
+  const multiHost =
+    settings.showHosts &&
+    new Set([
+      ...unfiltered.flatMap((project) => project.items.map((workspace) => workspace.hostId)),
+      ...unfilteredPinned.map((workspace) => workspace.hostId),
+    ]).size > 1;
   const ungrouped =
     grouping === "project" ? projects.filter((project) => !groupOfProject(groupsDoc, String(project.key))) : [];
   /** With several hosts, ungrouped projects cluster by host in configured order (unknown hosts last); sort is stable. */
@@ -1240,7 +1244,15 @@ function SidebarPlusViewContent({
   ) => {
     const key = String(project.key);
     const title = project.title ?? key;
-    const merged = new Set(project.items.map((workspace) => workspace.hostId)).size > 1;
+    const projectHostIds = new Set(project.items.map((workspace) => workspace.hostId));
+    const orderedHostIds = hosts.filter((host) => projectHostIds.has(host.serverId)).map((host) => host.serverId);
+    for (const hostId of projectHostIds) if (!orderedHostIds.includes(hostId)) orderedHostIds.push(hostId);
+    const hostTags = showHost
+      ? orderedHostIds.map((hostId) => {
+          const color = settings.hostColors[hostId] ?? "accent";
+          return { name: hostLabel(hostId), color: hostColorValue(color, theme), fill: color !== "none" };
+        })
+      : [];
     const collapsed = isCollapsed("projects", key);
     const capped = cappedProjects.get(key) ?? { items: project.items, keys: [], hidden: 0 };
     /** Top is the row nearest the project name: the first one the section shows, or the raw first when the age cap hides them all. */
@@ -1261,9 +1273,7 @@ function SidebarPlusViewContent({
         reference={projectRef}
         paseoIcon={settings.projectIcons === "paseo"}
         appearance={appearanceOf(key)}
-        hostTag={showHost && !merged ? hostLabel(projectHost(project)) : null}
-        hostColor={hostColorValue(settings.hostColors[projectHost(project)] ?? "accent", theme)}
-        hostFill={(settings.hostColors[projectHost(project)] ?? "accent") !== "none"}
+        hostTags={hostTags}
         collapsed={collapsed}
         count={project.items.length}
         status={collapsed ? mostUrgent(project.items, indicators) : null}
@@ -1295,9 +1305,6 @@ function SidebarPlusViewContent({
               navigation={navigation}
               theme={theme}
               settings={settings}
-              hostTag={merged && settings.showHosts ? hostLabel(reference.hostId) : null}
-              hostColor={hostColorValue(settings.hostColors[reference.hostId] ?? "accent", theme)}
-              hostFill={(settings.hostColors[reference.hostId] ?? "accent") !== "none"}
               pressProps={rowDrag ? pressProps : undefined}
               onMenu={setMenuFor}
             />

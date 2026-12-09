@@ -1,11 +1,10 @@
 import type { PluginTheme } from "@getpaseo/plugin";
 import type { PluginSidebarViewProps, WorkspaceRef } from "@getpaseo/plugin/client";
-import { useWorkspace } from "@getpaseo/plugin/client";
+import { useHosts, useWorkspace } from "@getpaseo/plugin/client";
 import { Icon } from "@getpaseo/plugin/client/ui";
 import { Fragment, memo, type ReactNode, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Platform, Pressable, Text, View } from "react-native";
 import { type DensityMetrics, type DisplaySettings, LIST_INSET, ROW_FIELDS, type RowField, densityMetrics, fieldsOnLine } from "../shared/display-settings";
-import { HostTag } from "./host-tag";
 import { CountChip } from "./count-chip";
 import { useT } from "./i18n";
 import { useLabelFieldValues } from "./label-fields";
@@ -123,9 +122,6 @@ export const WorkspaceRow = memo(function WorkspaceRow({
   settings,
   fieldValues = EMPTY_VALUES,
   pinned = false,
-  hostTag = null,
-  hostColor,
-  hostFill = false,
   indent,
   pressProps,
   onMenu,
@@ -141,10 +137,6 @@ export const WorkspaceRow = memo(function WorkspaceRow({
   fieldValues?: RowFieldValues;
   /** In the Pinned section: no project heading above, so the row sits flush and names its project. */
   pinned?: boolean;
-  /** Optional host badge for a workspace inside a project merged across hosts. */
-  hostTag?: string | null;
-  hostColor?: string;
-  hostFill?: boolean;
   /** Left padding; defaults to the indentation setting, or the row padding when pinned. */
   indent?: number;
   /** Long-press handling for the row (drag arming on touch). */
@@ -158,6 +150,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
   const [buttonHovered, setButtonHovered] = useState(false);
   const showMenu = SHOW_MENU_ALWAYS || hovered || buttonHovered;
   const titleSource = settings.title;
+  const hostLabel = useHosts().find((host) => host.serverId === reference.hostId)?.label ?? reference.hostId;
   const workspace = useWorkspace(reference, (item) => ({
     label:
       titleSource === "name"
@@ -189,8 +182,8 @@ export const WorkspaceRow = memo(function WorkspaceRow({
       additions > 0 || deletions > 0 ? (
         <DiffStats additions={additions} deletions={deletions} theme={theme} metrics={metrics} />
       ) : null;
-    return { ...text, diffStats, ...labels, ...pullRequest, ...services, ...fieldValues };
-  }, [snapshot, now, additions, deletions, theme, metrics, labels, pullRequest, services, fieldValues]);
+    return { ...text, host: hostLabel, diffStats, ...labels, ...pullRequest, ...services, ...fieldValues };
+  }, [snapshot, now, additions, deletions, hostLabel, theme, metrics, labels, pullRequest, services, fieldValues]);
   const lastActivity = settings.showLastActivity && snapshot ? lastActivityText(snapshot, now, t) : null;
   const runningAgents = useRunningAgentCount(reference, settings.showRunningAgents);
   const listOpen = useAgentListOpen(reference.key);
@@ -245,16 +238,6 @@ export const WorkspaceRow = memo(function WorkspaceRow({
         >
           {workspace.label}
         </Text>
-        {hostTag ? (
-          <HostTag
-            name={hostTag}
-            color={hostColor ?? theme.colors.foregroundMuted}
-            fill={hostFill}
-            fontSize={metrics.primaryFontSize}
-            lineHeight={metrics.primaryLineHeight}
-            maxWidth={96}
-          />
-        ) : null}
         {listAllowed && runningAgents > 0 ? (
           <Pressable
             accessibilityRole="button"

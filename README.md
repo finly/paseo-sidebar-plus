@@ -59,7 +59,7 @@ You can switch back to the default sidebar in that same setting.
 - **Status** for running, needs input, attention, done, and failed.
 - **Pull request** number and state: open, draft, merged, or closed. Press it to open the PR.
 - **Checks** as passed, pending, or failed count. Show them with text, as an icon only, or hide them.
-- **Diff stats**, **running services** (with ports when available), and **labels**.
+- **Diff stats**, **running services** (with ports when available), **host**, and **labels**. The host field has Line 2, Line 3, and Off placements independently of project-level Show hosts.
 - **Running agents** per workspace, sub-agents included, on by default. Press the count to list them and open one.
 - **Last activity** time, on by default.
 - **Row title** from the workspace title, name, or branch.
@@ -101,9 +101,9 @@ You can switch back to the default sidebar in that same setting.
 
 With projects on several hosts:
 
-- **The same logical project merges across hosts** using Paseo's persisted `projectKey`, never its display name. Duplicate registrations within one host keep placement identities.
+- **Aggregate hosts is off by default:** project headings stay separate per host. Turn it on to merge the same logical project across hosts using Paseo's persisted `projectKey`, never its display name. Duplicate registrations within one host keep placement identities.
 - **Group by Host** creates one section per connected host while every workspace keeps its own host-aware ref for opening and actions.
-- **Host tags** appear on workspace rows inside merged projects, so each workspace's origin stays visible. A merged project heading does not pretend to belong to only one host.
+- **Project headings show every associated host tag** when Show hosts is on, including all hosts on a merged project. The independent Host row field optionally shows a workspace's host on Line 2 or Line 3.
 
 ## Your language, your theme
 

@@ -196,6 +196,7 @@
   "fields": {
     "branch": "Branch",
     "project": "Projeto",
+    "host": "Host",
     "pullRequest": "Pull request",
     "checks": "Verificações",
     "services": "Serviços",
@@ -227,6 +228,7 @@
     "display": "Exibição",
     "density": "Densidade",
     "showHosts": "Mostrar hosts",
+    "aggregateHosts": "Agregar hosts",
     "hostColors": "Cores dos hosts",
     "showBackground": "Mostrar espaços em segundo plano",
     "showLastActivity": "Mostrar última atividade",

@@ -15,7 +15,7 @@ Sidebar+ is a sidebar view where you create groups for your projects, or group w
 - **Open top workspace:** optional. A click on a project name opens its top workspace, and the chevron folds the project.
 - **Project icons:** optional. Project names show Paseo's own project icon, uploaded in Paseo's project settings or found in the repository, in place of the Sidebar+ icon. Projects without one keep their Sidebar+ icon.
 - **Group by:** project, status, label, or host. The header button cycles through all four; Display preferences also selects one directly.
-- **Cross-host projects:** the same logical project merges across hosts using Paseo's persisted projectKey, never its display name. Merged rows keep host tags and host-aware opening and actions.
+- **Cross-host projects:** Aggregate hosts is off by default. Enable it to merge the same logical project across hosts using Paseo's persisted projectKey, never its display name. Project headings show every associated host tag, and opening and actions stay host-aware.
 - **Order:** by name, last activity, or creation date, or Manual to drag workspaces into a saved order. In Manual, New workspaces picks where undragged ones sit.
 - **Caps:** show the newest few workspaces per project or label section, and hide ones untouched for a set number of days. The rest sit behind a Show more row, the header count stays the full one, the open workspace always shows, and searching or filtering ignores the caps.
 
@@ -25,7 +25,7 @@ Sidebar+ is a sidebar view where you create groups for your projects, or group w
 - **Line 1:** the title, how many agents are running (sub-agents included), and last activity, each when its option is on.
 - **Running agents:** press the count to list the agents running in the workspace, with sub-agents under their parent, and open one.
 - **Row title:** the workspace title, name, or branch.
-- **Fields:** branch, project, pull request, checks, diff stats, running services, and labels. Put each on line 2 or line 3, or hide it. Pinned rows keep their project visible.
+- **Fields:** branch, project, host, pull request, checks, diff stats, running services, and labels. Put each on line 2 or line 3, or hide it. Pinned rows keep their project visible.
 - **Pull requests:** number and state, when the host has them. Press a pull request with a link to open it in your browser.
 - **Checks:** shown with text, as an icon only, or hidden.
 - **Services:** running services, with ports when available.

@@ -202,6 +202,7 @@
   "fields": {
     "branch": "Ветка",
     "project": "Проект",
+    "host": "Хост",
     "pullRequest": "Pull request",
     "checks": "Проверки",
     "services": "Сервисы",
@@ -239,6 +240,7 @@
     "display": "Вид",
     "density": "Плотность",
     "showHosts": "Показывать хосты",
+    "aggregateHosts": "Агрегировать хосты",
     "hostColors": "Цвета хостов",
     "showBackground": "Показывать фоновые области",
     "showLastActivity": "Показывать активность",
