@@ -116,7 +116,7 @@ With projects on several hosts:
 
 ## Settings
 
-Open **Display preferences** with the sliders button to choose row fields, adjust density, or filter by host, project, or label.
+Press the **Group by** button in the header to cycle through project, status, and label grouping without opening preferences. Open **Display preferences** with the sliders button to choose a grouping directly, select row fields, adjust density, or filter by host, project, or label.
 
 ![Display preferences](assets/04-display-preferences.png)
 

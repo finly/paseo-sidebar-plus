@@ -681,6 +681,7 @@ const TOOLTIP_DELAY = 500;
 function HeaderButton({
   label,
   active = false,
+  disabled = false,
   onPress,
   theme,
   children,
@@ -688,6 +689,7 @@ function HeaderButton({
   label: string;
   /** Highlighted: the control's state is on (an icon that toggles something). */
   active?: boolean;
+  disabled?: boolean;
   onPress(): void;
   theme: PluginTheme;
   /** The glyph, drawn in the color the button's state calls for. */
@@ -717,6 +719,8 @@ function HeaderButton({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
+        accessibilityState={{ disabled }}
+        disabled={disabled}
         onPress={() => {
           dismiss();
           onPress();
@@ -731,6 +735,7 @@ function HeaderButton({
           borderRadius: 6,
           alignItems: "center",
           justifyContent: "center",
+          opacity: disabled ? 0.5 : 1,
           backgroundColor: active || pressed || resting ? theme.colors.surface2 : "transparent",
         })}
       >
@@ -802,6 +807,8 @@ export function ViewOptionsHeader({
   const { state, filters: storedFilters, setFieldPlacement, setOption, setHostColor, setOrder, toggleFilter, clearFilters } = useDisplaySettings();
   const hosts = useHosts();
   const disabled = state.status !== "ready";
+  const currentGrouping = GROUPING_OPTIONS.find((option) => option.value === settings.grouping) ?? GROUPING_OPTIONS[0];
+  const nextGrouping = GROUPING_OPTIONS[(GROUPING_OPTIONS.indexOf(currentGrouping) + 1) % GROUPING_OPTIONS.length].value;
   const manualOrder = settings.grouping === "project" && settings.manualOrder;
   /** Manual is offered only where drag order exists; labels and status keep the three sorts. */
   const orderOptions: readonly Option<OrderValue>[] = settings.grouping === "project" ? ORDER_OPTIONS : SORT_OPTIONS;
@@ -861,6 +868,14 @@ export function ViewOptionsHeader({
             theme={theme}
           >
             {(color) => <Icon name={allCollapsed ? "UnfoldVertical" : "FoldVertical"} size={16} color={color} />}
+          </HeaderButton>
+          <HeaderButton
+            label={t("a11y.option", { name: t("options.groupBy"), value: t(currentGrouping.label) })}
+            disabled={disabled || state.saving}
+            onPress={() => void setOption("grouping", nextGrouping)}
+            theme={theme}
+          >
+            {(color) => <Icon name="ListTree" size={16} color={color} />}
           </HeaderButton>
           <HeaderButton label={t("options.preferences")} onPress={() => setOpen(true)} theme={theme}>
             {(color) => <SlidersIcon color={color} />}
