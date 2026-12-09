@@ -862,8 +862,7 @@ export function ViewOptionsHeader({
           </Text>
         )}
         <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-          {/* Groups only exist in project grouping. */}
-          {settings.grouping === "project" ? newGroup : null}
+          {newGroup}
           <HeaderButton
             label={t(allCollapsed ? "a11y.expandAll" : "a11y.collapseAll")}
             active={allCollapsed}

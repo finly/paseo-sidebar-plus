@@ -41,7 +41,7 @@ You can switch back to the default sidebar in that same setting.
 
 ## Organize
 
-- **Groups and subgroups**, one level deep, each with a color and an icon or emoji.
+- **Groups and subgroups**, one level deep, each with a color and an icon or emoji. New group is available in every grouping mode; creating one switches to Project so it is immediately visible.
 - **Drag and drop** groups, subgroups, projects, and Pinned. Long-press on touch.
 - **Order** workspaces by name, last activity, or creation date, or drag them into a manual order saved per project.
 - **Caps** per section: show the newest few workspaces and hide ones untouched for a set number of days. The rest sit behind a Show more row.

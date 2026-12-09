@@ -310,6 +310,7 @@ export function GroupEditorModal({
   open,
   group,
   parentId = null,
+  onSaved,
   onClose,
   theme,
 }: {
@@ -317,6 +318,8 @@ export function GroupEditorModal({
   group: Group | null;
   /** When creating: the top-level group the new group goes under as a subgroup; null creates a top-level group. */
   parentId?: string | null;
+  /** Runs after a successful save, before the modal closes. Never runs when the user cancels. */
+  onSaved?(): void;
   onClose(): void;
   theme: PluginTheme;
 }) {
@@ -342,7 +345,10 @@ export function GroupEditorModal({
     setBusy(true);
     const ok = await action();
     setBusy(false);
-    if (ok) onClose();
+    if (ok) {
+      onSaved?.();
+      onClose();
+    }
   };
   const save = () => {
     if (!canSave) return;

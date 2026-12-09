@@ -682,7 +682,7 @@ function SidebarPlusViewContent({
     [identityByProjectKey, aliasesByIdentity],
   );
   const identityOf = useCallback((workspace: Snapshot) => identityOfRefKey(workspace.project.key), [identityOfRefKey]);
-  const { state, filters: storedFilters, clearFilters } = useDisplaySettings(identityOfPersistedKey);
+  const { state, filters: storedFilters, clearFilters, setOption } = useDisplaySettings(identityOfPersistedKey);
   const settings = state.status === "ready" ? state.values : DEFAULT_SETTINGS;
   const groupByProject = useCallback(
     (workspace: Snapshot) => ({ key: identityOf(workspace), title: workspace.projectDisplayName }),
@@ -1714,6 +1714,10 @@ function SidebarPlusViewContent({
           open={editing !== undefined}
           group={editing ?? null}
           parentId={newGroupParentId}
+          onSaved={() => {
+            // A newly created group is visible only in Project grouping; switching is part of creating it here.
+            if (editing === null) void setOption("grouping", "project");
+          }}
           onClose={() => setEditing(undefined)}
           theme={theme}
         />
