@@ -107,6 +107,7 @@ function GroupChoice({
 export function MoveProjectModal({
   project,
   currentGroupId,
+  resolveProjectKey,
   onBack,
   onClose,
   onNewGroup,
@@ -115,6 +116,7 @@ export function MoveProjectModal({
   project: ProjectTarget | null;
   /** Logical project's current group when the caller has already translated legacy aliases. */
   currentGroupId?: string | null;
+  resolveProjectKey?(key: string): string;
   /** Shows a back button in the title that returns to the project menu. */
   onBack?(project: ProjectTarget): void;
   onClose(): void;
@@ -122,7 +124,7 @@ export function MoveProjectModal({
   theme: PluginTheme;
 }) {
   const t = useT();
-  const { state, groups, moveProject } = useGroups();
+  const { state, groups, moveProject } = useGroups(resolveProjectKey);
   const [busy, setBusy] = useState(false);
   useEffect(() => setBusy(false), [project]);
 

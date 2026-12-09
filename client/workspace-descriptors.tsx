@@ -109,10 +109,8 @@ class DescriptorStore {
       this.dropKeys(hostId);
       this.hostKeys.delete(hostId);
     }
-    if (this.hostProjectKeys.has(hostId)) {
-      this.dropProjects(hostId);
-      this.hostProjectKeys.delete(hostId);
-    }
+    // Keep the last-known project registry while the host reconnects. Offline writes still need its
+    // aliases for normalization, otherwise old membership/filter/appearance values would revive on return.
     this.emit();
   }
 

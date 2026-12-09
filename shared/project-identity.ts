@@ -76,3 +76,13 @@ export function buildProjectIdentityMaps(
   }
   return { identityByProjectKey, aliasesByIdentity: mutableAliases };
 }
+
+/** Resolves an SDK host-qualified ProjectRef key, never a persisted canonical key. */
+export function rawProjectIdentity(maps: ProjectIdentityMaps, key: string): string {
+  return maps.identityByProjectKey.get(key) ?? key;
+}
+
+/** Resolves a stored key, preserving an existing canonical identity across placement-shaped collisions. */
+export function persistedProjectIdentity(maps: ProjectIdentityMaps, key: string): string {
+  return maps.aliasesByIdentity.has(key) ? key : rawProjectIdentity(maps, key);
+}

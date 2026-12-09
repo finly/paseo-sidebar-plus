@@ -55,7 +55,7 @@ import { indicatorColor } from "./status-indicator";
 import { type FilterOptions, ViewOptionsHeader } from "./view-options";
 import { WorkspaceActionsModal } from "./workspace-actions";
 import { useAllProjectDescriptors, WorkspaceDescriptorFeed } from "./workspace-descriptors";
-import { buildProjectIdentityMaps } from "../shared/project-identity";
+import { buildProjectIdentityMaps, persistedProjectIdentity, rawProjectIdentity } from "../shared/project-identity";
 import { closeAgentLists } from "./workspace-agents";
 import { WorkspaceRow } from "./workspace-row";
 import { SearchBox } from "./search-box";
@@ -676,10 +676,10 @@ function SidebarPlusViewContent({
       ),
     [descriptors],
   );
-  const identityOfRefKey = useCallback((key: string) => identityByProjectKey.get(key) ?? key, [identityByProjectKey]);
+  const identityOfRefKey = useCallback((key: string) => rawProjectIdentity({ identityByProjectKey, aliasesByIdentity }, key), [identityByProjectKey, aliasesByIdentity]);
   const identityOfPersistedKey = useCallback(
-    (key: string) => (aliasesByIdentity.has(key) ? key : identityOfRefKey(key)),
-    [aliasesByIdentity, identityOfRefKey],
+    (key: string) => persistedProjectIdentity({ identityByProjectKey, aliasesByIdentity }, key),
+    [identityByProjectKey, aliasesByIdentity],
   );
   const identityOf = useCallback((workspace: Snapshot) => identityOfRefKey(workspace.project.key), [identityOfRefKey]);
   const { state, filters: storedFilters, clearFilters } = useDisplaySettings(identityOfPersistedKey);
@@ -724,7 +724,7 @@ function SidebarPlusViewContent({
     pinnedAppearance,
     setProjectAppearance,
     setPinnedAppearance,
-  } = useAppearance(aliasesByIdentity);
+  } = useAppearance(aliasesByIdentity, identityOfPersistedKey);
   const backgroundWhere = settings.showBackground ? undefined : hideBackground;
   const pinnedBackgroundWhere = settings.showBackground ? isPinned : isPinnedForeground;
   /** Before filters: the filter options, "were there workspaces at all", and full orders for drags made while filtered. */
@@ -1222,12 +1222,13 @@ function SidebarPlusViewContent({
       const own = projectAppearance(key);
       if (!isEmptyAppearance(own)) return own;
       for (const alias of aliasesByIdentity.get(key) ?? []) {
+        if (identityOfPersistedKey(alias) !== key) continue;
         const candidate = projectAppearance(alias);
         if (!isEmptyAppearance(candidate)) return candidate;
       }
       return own;
     },
-    [projectAppearance, aliasesByIdentity],
+    [projectAppearance, aliasesByIdentity, identityOfPersistedKey],
   );
   const metrics = useMemo(() => densityMetrics(settings), [settings]);
   const hostLabel = (hostId: string) => hostLabels.get(hostId) ?? hostId;
@@ -1758,6 +1759,7 @@ function SidebarPlusViewContent({
         <MoveProjectModal
           project={moving}
           currentGroupId={moving ? (groupOfProject(groupsDoc, moving.key)?.id ?? null) : null}
+          resolveProjectKey={identityOfPersistedKey}
           onBack={(target) => {
             setMoving(null);
             setProjectMenu({ ...target, ref: projectRefs.get(target.key) ?? null });
