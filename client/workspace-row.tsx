@@ -227,7 +227,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
         ) : (
           <StatusIndicator indicator={workspace.indicator} kind={workspace.kind} theme={theme} height={metrics.primaryLineHeight} />
         )}
-        {bot ? <BotBadge working={bot.working && !archiving} theme={theme} size={metrics.primaryFontSize} /> : null}
+        {bot ? <BotBadge botId={bot.botId} working={bot.working && !archiving} theme={theme} size={metrics.primaryFontSize} /> : null}
         <Text
           numberOfLines={1}
           style={{

@@ -120,7 +120,7 @@ function withAlpha(color: string, alpha: number): string {
 }
 
 /** True when the theme is dark, judged by the luminance of its base surface. */
-function isDarkTheme(theme: PluginTheme): boolean {
+export function isDarkTheme(theme: PluginTheme): boolean {
   const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(theme.colors.surface0);
   if (!match) return true;
   const [r, g, b] = match.slice(1).map((part) => Number.parseInt(part, 16));
