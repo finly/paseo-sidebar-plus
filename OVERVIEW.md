@@ -14,7 +14,7 @@ Sidebar+ is a sidebar view where you create groups for your projects, or group w
 - **Collapse:** collapsed groups and projects show a count, plus a status dot when work needs attention or is running. Collapse all in the header folds or opens every section at once. Sections can also start collapsed.
 - **Open top workspace:** optional. A click on a project name opens its top workspace, and the chevron folds the project.
 - **Project icons:** optional. Project names show Paseo's own project icon, uploaded in Paseo's project settings or found in the repository, in place of the Sidebar+ icon. Projects without one keep their Sidebar+ icon.
-- **Group by:** project, status, label, or host. The header button cycles through all four; Display preferences also selects one directly.
+- **Group by:** project or status. The header button switches between the two; Display preferences also selects one directly.
 - **Cross-host projects:** Aggregate hosts is off by default. Enable it to merge the same logical project across hosts using Paseo's persisted projectKey, never its display name. Project headings show every associated host tag, and opening and actions stay host-aware.
 - **Order:** by name, last activity, or creation date, or Manual to drag workspaces into a saved order. In Manual, New workspaces picks where undragged ones sit.
 - **Caps:** show the newest few workspaces per project or label section, and hide ones untouched for a set number of days. The rest sit behind a Show more row, the header count stays the full one, the open workspace always shows, and searching or filtering ignores the caps.

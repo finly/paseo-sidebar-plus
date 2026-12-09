@@ -75,7 +75,7 @@ You can switch back to the default sidebar in that same setting.
 - **Jump to current** brings the open workspace back into view.
 - **Jump to latest** brings the most recently active workspace into view.
 - **Sticky headings** on web and desktop.
-- **Group by** project, status, label, or host. Press the header button to cycle without opening preferences.
+- **Group by** project or status. Press the header button to switch without opening preferences. Labels remain available for filtering and workspace fields, not as a grouping mode.
 
 ![Search matching across groups, with Jump to current](assets/06-search.png)
 
@@ -117,7 +117,7 @@ With projects on several hosts:
 
 ## Settings
 
-Press the **Group by** button in the header to cycle through project, status, label, and host grouping without opening preferences. Open **Display preferences** with the sliders button to choose a grouping directly, select row fields, adjust density, or filter by host, project, or label.
+Press the **Group by** button in the header to switch between project and status grouping without opening preferences. Open **Display preferences** with the sliders button to choose a grouping directly, enable optional host aggregation, select row fields, adjust density, or filter by host, project, or label.
 
 ![Display preferences](assets/04-display-preferences.png)
 

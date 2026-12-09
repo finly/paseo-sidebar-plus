@@ -63,8 +63,6 @@ const TITLE_OPTIONS: readonly Option<TitleSource>[] = [
 const GROUPING_OPTIONS: readonly Option<Grouping>[] = [
   { label: "options.project", value: "project" },
   { label: "options.status", value: "status" },
-  { label: "options.labels", value: "label" },
-  { label: "options.host", value: "host" },
 ];
 
 const SORT_OPTIONS: readonly Option<SortOrder>[] = [
@@ -1235,7 +1233,7 @@ export function ViewOptionsHeader({
                   />
                 </OptionRow>
               ) : null}
-              {/* Section caps: project and label sections only; status sections are already time buckets. */}
+              {/* Section caps: project sections only; status sections are already time buckets. */}
               <NumberRow
                 label={t("options.sectionRows")}
                 value={settings.sectionRowLimit}

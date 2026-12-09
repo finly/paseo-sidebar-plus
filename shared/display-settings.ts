@@ -44,10 +44,10 @@ export const CHECKS_DISPLAYS = ["iconAndText", "icon", "none"] as const;
 export type ChecksDisplay = (typeof CHECKS_DISPLAYS)[number];
 
 /**
- * Sidebar sections: logical project (with Sidebar+ groups), status bucket, label (plus Unlabelled),
- * or connected host. Pinned workspaces keep their own section in every mode.
+ * Sidebar sections: logical project (with Sidebar+ groups and optional host aggregation) or status bucket.
+ * Pinned workspaces keep their own section in every mode.
  */
-export const GROUPINGS = ["project", "status", "label", "host"] as const;
+export const GROUPINGS = ["project", "status"] as const;
 export type Grouping = (typeof GROUPINGS)[number];
 
 /** Workspace order within a project. */

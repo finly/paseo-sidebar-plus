@@ -123,20 +123,7 @@ const byStatusTime = (a: Snapshot, b: Snapshot) =>
   a.name.localeCompare(b.name) ||
   a.id.localeCompare(b.id);
 
-/** Section key for workspaces with no labels; real label keys are trimmed and never empty. */
-const UNLABELLED_SECTION = "unlabelled";
 const byStatusSection = (workspace: Snapshot) => workspace.indicator;
-/** One section per label (deduplicated by label key), or Unlabelled. */
-const byLabelSection = (workspace: Snapshot) => {
-  const sections = new Map<string, string>();
-  for (const name of workspace.labels) {
-    const key = labelKey(name);
-    if (key && !sections.has(key)) sections.set(key, name.trim());
-  }
-  // The view names this section at render time, in the app language.
-  if (sections.size === 0) return { key: UNLABELLED_SECTION, title: "" };
-  return [...sections].map(([key, title]) => ({ key: `label:${key}`, title }));
-};
 
 const hideBackground = (workspace: Snapshot) => !workspace.background;
 const matchNone = () => false;
@@ -825,15 +812,11 @@ function SidebarPlusViewContent({
     [viewCollapse, reveal],
   );
   const { isCollapsed, toggle, pinnedCollapsed, togglePinned } = collapseControls;
-  const byHostSection = useCallback(
-    (workspace: Snapshot) => ({ key: workspace.hostId, title: hostLabels.get(workspace.hostId) ?? workspace.hostId }),
-    [hostLabels],
-  );
-  /** Status, label, or host sections; matches nothing in project grouping. */
+  /** Status sections; matches nothing in project grouping. */
   const sectionGroups = useWorkspaces({
     where: grouping === "project" ? matchNone : where,
-    orderBy: grouping === "status" ? byStatusTime : SORTERS[settings.sort],
-    groupBy: grouping === "status" ? byStatusSection : grouping === "host" ? byHostSection : byLabelSection,
+    orderBy: byStatusTime,
+    groupBy: byStatusSection,
   });
   const indicators = useWorkspaceIndicators(settings.showBackground ? undefined : hideBackground);
   const { order: pinnedOrder, setOrder: setPinnedOrder } = usePinnedOrder();
@@ -892,7 +875,7 @@ function SidebarPlusViewContent({
   }, [projects, capLimits, activity, alwaysVisible, reveal]);
   /**
    * As in Paseo, pinned workspaces stay in the Pinned section. Status sections follow Paseo's order;
-   * label sections are alphabetical with Unlabelled last. Empty sections are left out.
+   * empty sections are left out.
    */
   const flatSections = useMemo(() => {
     if (grouping === "project") return [];
@@ -900,49 +883,24 @@ function SidebarPlusViewContent({
     const withItems = sectionGroups
       .map((group) => ({ ...group, items: group.items.filter((reference) => !pinnedKeys.has(reference.key)) }))
       .filter((group) => group.items.length > 0);
-    if (grouping === "status") {
-      const known = new Set<string>(STATUS_SECTIONS.map((entry) => entry.indicator));
-      const sections = STATUS_SECTIONS.flatMap(({ indicator, title }) => {
-        const group = withItems.find((entry) => entry.key === indicator);
-        return group ? [{ key: `status:${indicator}`, title: t(title), indicator, items: group.items }] : [];
-      });
-      for (const group of withItems) {
-        if (!known.has(group.key)) {
-          sections.push({
-            key: `status:${group.key}`,
-            title: group.title ?? group.key.replace(/_/g, " "),
-            indicator: group.key as WorkspaceIndicator,
-            items: group.items,
-          });
-        }
-      }
-      return sections;
-    }
-    if (grouping === "host") {
-      const order = new Map(hosts.map((host, index) => [`host:${host.serverId}`, index]));
-      return withItems
-        .map((group) => ({
-          key: `host:${group.key}`,
-          title: group.title ?? group.key,
-          indicator: null,
+    // Preserve known buckets and forward-compatible unknown future statuses without reviving Label/By Host modes.
+    const known = new Set<string>(STATUS_SECTIONS.map((entry) => entry.indicator));
+    const sections = STATUS_SECTIONS.flatMap(({ indicator, title }) => {
+      const group = withItems.find((entry) => entry.key === indicator);
+      return group ? [{ key: `status:${indicator}`, title: t(title), indicator, items: group.items }] : [];
+    });
+    for (const group of withItems) {
+      if (!known.has(group.key)) {
+        sections.push({
+          key: `status:${group.key}`,
+          title: group.title ?? group.key.replace(/_/g, " "),
+          indicator: group.key as WorkspaceIndicator,
           items: group.items,
-        }))
-        .sort(
-          (a, b) =>
-            (order.get(a.key) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.key) ?? Number.MAX_SAFE_INTEGER),
-        );
+        });
+      }
     }
-    return withItems
-      .map((group) => ({
-        key: group.key,
-        title: group.key === UNLABELLED_SECTION ? t("common.unlabelled") : (group.title ?? group.key),
-        indicator: null,
-        items: group.items,
-      }))
-      .sort((a, b) =>
-        a.key === UNLABELLED_SECTION ? 1 : b.key === UNLABELLED_SECTION ? -1 : a.title.localeCompare(b.title),
-      );
-  }, [grouping, sectionGroups, pinned, hosts, t]);
+    return sections;
+  }, [grouping, sectionGroups, pinned, t]);
   /** The rows each flat section shows with the cap applied, keyed by section key. */
   const cappedSections = useMemo(() => {
     const map = new Map<string, CappedSection<WorkspaceRef>>();
@@ -1103,8 +1061,8 @@ function SidebarPlusViewContent({
   /** Every section the list shows now, for the header's collapse-all button. */
   const shownTargets = useMemo(() => {
     const pinnedShowing = pinned.length > 0;
-    // Sections own their rows in label and status grouping, so a bulk action there leaves the
-    // projects' own fold state alone: switching back to project grouping must look unchanged.
+    // Non-project sections own their rows, so a bulk action there leaves the projects' own fold
+    // state alone: switching back to project grouping must look unchanged.
     if (grouping !== "project")
       return {
         groups: [],
@@ -1122,7 +1080,7 @@ function SidebarPlusViewContent({
     };
   }, [grouping, visibleGroups, groupsDoc, projects, filtered, flatSections, pinned]);
   /**
-   * What the list draws at its top level: groups and ungrouped projects, or status and label sections.
+   * What the list draws at its top level: groups and ungrouped projects, or status sections.
    * Folded groups hide their projects, so those do not decide whether everything on screen is folded.
    */
   const topLevel = useMemo(
