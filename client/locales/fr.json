@@ -256,6 +256,7 @@
     "project": "Projet",
     "status": "Statut",
     "labels": "Libellés",
+    "host": "Hôte",
     "activity": "Activité",
     "created": "Création",
     "small": "Petit",

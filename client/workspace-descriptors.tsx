@@ -7,24 +7,43 @@ type PaseoApi = ReturnType<typeof getPaseoClient>;
 type PaseoWorkspace = Exclude<Parameters<PaseoApi["workspaces"]["ref"]>[0], string>;
 type PaseoWorkspaceHandle = ReturnType<PaseoApi["workspaces"]["ref"]>;
 type PaseoWorkspaceUpdate = Parameters<Parameters<PaseoWorkspaceHandle["subscribe"]>[0]>[0];
+type PaseoProjectList = Awaited<ReturnType<PaseoApi["projects"]["list"]>>;
+type PaseoProjectUpdate = Parameters<Parameters<PaseoApi["projects"]["subscribe"]>[0]>[0];
 
 /** Full daemon descriptor: pull request, checks, services, forge. Not part of the plugin snapshot. */
 export type WorkspaceDescriptor = PaseoWorkspace;
+export type ProjectDescriptor = PaseoProjectList["projects"][number];
+export interface ProjectDescriptorEntry {
+  readonly hostId: string;
+  readonly descriptor: ProjectDescriptor;
+}
 
 export function descriptorKey(hostId: string, workspaceId: string): string {
   return `${hostId}\u0000${workspaceId}`;
+}
+
+function projectKey(hostId: string, projectId: string): string {
+  return `${hostId}\u0000${projectId}`;
 }
 
 /** Live descriptors keyed by `descriptorKey(hostId, workspaceId)`. Each upsert replaces the entry object. */
 class DescriptorStore {
   private readonly entries = new Map<string, WorkspaceDescriptor>();
   private readonly hostKeys = new Map<string, Set<string>>();
+  private readonly projects = new Map<string, ProjectDescriptorEntry>();
+  private readonly hostProjectKeys = new Map<string, Set<string>>();
   private readonly listeners = new Set<() => void>();
   /** Bumped on every change, so readers of many entries can tell when to re-read. */
   version = 0;
+  /** Covers every project identity input, including empty projects and null/missing projectKey. */
+  identitySignature = "";
 
   get(key: string): WorkspaceDescriptor | null {
     return this.entries.get(key) ?? null;
+  }
+
+  allProjects(): readonly ProjectDescriptorEntry[] {
+    return [...this.projects.values()];
   }
 
   subscribe = (listener: () => void): (() => void) => {
@@ -59,10 +78,41 @@ class DescriptorStore {
     this.emit();
   }
 
+  replaceProjects(hostId: string, projects: readonly ProjectDescriptor[]): void {
+    this.dropProjects(hostId);
+    const keys = new Set<string>();
+    for (const descriptor of projects) {
+      const key = projectKey(hostId, descriptor.projectId);
+      keys.add(key);
+      this.projects.set(key, { hostId, descriptor });
+    }
+    this.hostProjectKeys.set(hostId, keys);
+    this.emit();
+  }
+
+  applyProject(hostId: string, update: PaseoProjectUpdate): void {
+    const keys = this.hostProjectKeys.get(hostId) ?? new Set<string>();
+    this.hostProjectKeys.set(hostId, keys);
+    const key = projectKey(hostId, update.kind === "upsert" ? update.project.projectId : update.projectId);
+    if (update.kind === "upsert") {
+      keys.add(key);
+      this.projects.set(key, { hostId, descriptor: update.project });
+    } else {
+      keys.delete(key);
+      this.projects.delete(key);
+    }
+    this.emit();
+  }
+
   removeHost(hostId: string): void {
-    if (!this.hostKeys.has(hostId)) return;
-    this.dropKeys(hostId);
-    this.hostKeys.delete(hostId);
+    if (this.hostKeys.has(hostId)) {
+      this.dropKeys(hostId);
+      this.hostKeys.delete(hostId);
+    }
+    if (this.hostProjectKeys.has(hostId)) {
+      this.dropProjects(hostId);
+      this.hostProjectKeys.delete(hostId);
+    }
     this.emit();
   }
 
@@ -70,18 +120,39 @@ class DescriptorStore {
     for (const key of this.hostKeys.get(hostId) ?? []) this.entries.delete(key);
   }
 
+  private dropProjects(hostId: string): void {
+    for (const key of this.hostProjectKeys.get(hostId) ?? []) this.projects.delete(key);
+  }
+
   private emit(): void {
     this.version += 1;
+    const identities = this.allProjects().map(({ hostId, descriptor }) => ({
+      hostId,
+      projectId: descriptor.projectId,
+      projectKey: descriptor.projectKey ?? null,
+    }));
+    identities.sort((a, b) =>
+      a.hostId.localeCompare(b.hostId) || a.projectId.localeCompare(b.projectId) || (a.projectKey ?? "").localeCompare(b.projectKey ?? ""),
+    );
+    this.identitySignature = JSON.stringify(identities);
     for (const listener of this.listeners) listener();
   }
 }
 
-/** Subscribes to one online host's workspace directory and mirrors it into the store. Returns cleanup. */
+/** Subscribes to one online host's workspace and project directories. Returns cleanup. */
 function followHost(store: DescriptorStore, hostId: string): () => void {
   let disposed = false;
-  let release: (() => void) | null = null;
-  getPaseoClient(hostId)
-    .workspaces.list({ subscribe: {}, filter: { includeBackground: true } })
+  let releaseWorkspaces: (() => void) | null = null;
+  const client = getPaseoClient(hostId);
+  const unsubscribeProjects = client.projects.subscribe((update) => store.applyProject(hostId, update));
+  client.projects
+    .list()
+    .then((result) => {
+      if (!disposed) store.replaceProjects(hostId, result.projects);
+    })
+    .catch((error) => console.error(`[sidebar-plus] project feed failed for host ${hostId}`, error));
+  client.workspaces
+    .list({ subscribe: {}, filter: { includeBackground: true } })
     .then((result) => {
       const { subscription } = result;
       const unsubscribe = subscription.subscribe({
@@ -90,17 +161,18 @@ function followHost(store: DescriptorStore, hostId: string): () => void {
           if (message.type === "workspace_update") store.apply(hostId, message.payload);
         },
       });
-      release = () => {
+      releaseWorkspaces = () => {
         unsubscribe();
         void subscription.release().catch((error) => console.error("[sidebar-plus] feed release failed", error));
       };
-      if (disposed) release();
+      if (disposed) releaseWorkspaces();
       else store.replaceHost(hostId, result.entries);
     })
     .catch((error) => console.error(`[sidebar-plus] workspace feed failed for host ${hostId}`, error));
   return () => {
     disposed = true;
-    release?.();
+    releaseWorkspaces?.();
+    unsubscribeProjects();
     store.removeHost(hostId);
   };
 }
@@ -142,6 +214,19 @@ export function useWorkspaceDescriptor(reference: WorkspaceRef): WorkspaceDescri
 }
 
 const NO_VERSION = () => 0;
+const NO_VERSION_STRING = () => "";
+
+/** Full live project registry from every online host; includes projects with no workspaces. */
+export function useAllProjectDescriptors(): readonly ProjectDescriptorEntry[] {
+  const store = useContext(DescriptorContext);
+  const signature = useSyncExternalStore(
+    store?.subscribe ?? NO_STORE_SUBSCRIBE,
+    store ? () => store.identitySignature : NO_VERSION_STRING,
+    store ? () => store.identitySignature : NO_VERSION_STRING,
+  );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => store?.allProjects() ?? [], [store, signature]);
+}
 
 /** Reads any workspace's live descriptor by `descriptorKey`; the function changes identity whenever a descriptor changes. */
 export function useDescriptorLookup(): (key: string) => WorkspaceDescriptor | null {

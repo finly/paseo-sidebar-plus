@@ -256,6 +256,7 @@
     "project": "Project",
     "status": "Status",
     "labels": "Labels",
+    "host": "Host",
     "activity": "Activity",
     "created": "Created",
     "small": "Small",

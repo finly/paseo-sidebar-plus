@@ -10,6 +10,7 @@ import {
   displaySettings,
 } from "../shared/display-settings";
 import { type FilterKind, type Filters, filtersSchema, toggleEntry } from "../shared/filters";
+import { translateKeys } from "../shared/groups";
 import { useCopyDeviceToHost } from "./copy-to-host";
 
 const NO_FILTERS: Filters = filtersSchema.parse(undefined);
@@ -18,11 +19,15 @@ const NO_FILTERS: Filters = filtersSchema.parse(undefined);
  * Host-scoped display settings (shared across devices) plus setters for a field's placement and the view
  * options, and the device-scoped filters with their setters.
  */
-export function useDisplaySettings() {
+export function useDisplaySettings(resolveProjectKey: (key: string) => string = (key) => key) {
   const state = useSettings(displaySettings);
   const device = useSettings(deviceDisplaySettings);
   useCopyDeviceToHost(displaySettings, state, device);
-  const filters = device.status === "ready" ? device.values.filters : NO_FILTERS;
+  const normalizeFilters = useCallback(
+    (filters: Filters): Filters => ({ ...filters, projects: translateKeys(filters.projects, resolveProjectKey) }),
+    [resolveProjectKey],
+  );
+  const filters = device.status === "ready" ? normalizeFilters(device.values.filters) : NO_FILTERS;
   const update = useCallback(
     (patch: (values: DisplaySettings) => DisplaySettings): Promise<boolean> => {
       if (state.status !== "ready") return Promise.resolve(false);
@@ -48,9 +53,11 @@ export function useDisplaySettings() {
   const updateFilters = useCallback(
     (patch: (current: Filters) => Filters): Promise<boolean> => {
       if (device.status !== "ready") return Promise.resolve(false);
-      return device.save({ ...device.values, filters: patch(device.values.filters) }, device.revision);
+      const current = normalizeFilters(device.values.filters);
+      const next = normalizeFilters(patch(current));
+      return device.save({ ...device.values, filters: next }, device.revision);
     },
-    [device],
+    [device, normalizeFilters],
   );
   /** Toggles one key in a filter's stored list (stale keys stay, as in Paseo). */
   const toggleFilter = useCallback(

@@ -75,7 +75,7 @@ You can switch back to the default sidebar in that same setting.
 - **Jump to current** brings the open workspace back into view.
 - **Jump to latest** brings the most recently active workspace into view.
 - **Sticky headings** on web and desktop.
-- **Group by** project, status, or label.
+- **Group by** project, status, label, or host. Press the header button to cycle without opening preferences.
 
 ![Search matching across groups, with Jump to current](assets/06-search.png)
 
@@ -101,8 +101,9 @@ You can switch back to the default sidebar in that same setting.
 
 With projects on several hosts:
 
-- **Ungrouped projects** split by host.
-- **Host tags** on grouped projects, with a color per host.
+- **The same logical project merges across hosts** using Paseo's persisted `projectKey`, never its display name. Duplicate registrations within one host keep placement identities.
+- **Group by Host** creates one section per connected host while every workspace keeps its own host-aware ref for opening and actions.
+- **Host tags** appear on workspace rows inside merged projects, so each workspace's origin stays visible. A merged project heading does not pretend to belong to only one host.
 
 ## Your language, your theme
 
@@ -116,7 +117,7 @@ With projects on several hosts:
 
 ## Settings
 
-Press the **Group by** button in the header to cycle through project, status, and label grouping without opening preferences. Open **Display preferences** with the sliders button to choose a grouping directly, select row fields, adjust density, or filter by host, project, or label.
+Press the **Group by** button in the header to cycle through project, status, label, and host grouping without opening preferences. Open **Display preferences** with the sliders button to choose a grouping directly, select row fields, adjust density, or filter by host, project, or label.
 
 ![Display preferences](assets/04-display-preferences.png)
 

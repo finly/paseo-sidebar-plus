@@ -28,6 +28,7 @@
     "assets/"
   ],
   "scripts": {
+    "test": "node --test shared/*.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

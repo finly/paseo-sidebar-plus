@@ -63,6 +63,7 @@ const GROUPING_OPTIONS: readonly Option<Grouping>[] = [
   { label: "options.project", value: "project" },
   { label: "options.status", value: "status" },
   { label: "options.labels", value: "label" },
+  { label: "options.host", value: "host" },
 ];
 
 const SORT_OPTIONS: readonly Option<SortOrder>[] = [
@@ -771,6 +772,7 @@ function HeaderButton({
 export function ViewOptionsHeader({
   theme,
   settings,
+  resolveProjectKey,
   filters,
   filterOptions,
   onNewGroup,
@@ -783,6 +785,7 @@ export function ViewOptionsHeader({
 }: {
   theme: PluginTheme;
   settings: DisplaySettings;
+  resolveProjectKey(key: string): string;
   /** The filters as applied (stale keys resolved away). */
   filters: Filters;
   filterOptions: FilterOptions;
@@ -804,7 +807,7 @@ export function ViewOptionsHeader({
   const toggleExpanded = (kind: FilterKind) => setExpandedFilter((current) => (current === kind ? null : kind));
   const [hostColorsExpanded, setHostColorsExpanded] = useState(false);
   const [open, setOpen] = useState(false);
-  const { state, filters: storedFilters, setFieldPlacement, setOption, setHostColor, setOrder, toggleFilter, clearFilters } = useDisplaySettings();
+  const { state, filters: storedFilters, setFieldPlacement, setOption, setHostColor, setOrder, toggleFilter, clearFilters } = useDisplaySettings(resolveProjectKey);
   const hosts = useHosts();
   const disabled = state.status !== "ready";
   const currentGrouping = GROUPING_OPTIONS.find((option) => option.value === settings.grouping) ?? GROUPING_OPTIONS[0];
@@ -1191,6 +1194,7 @@ export function ViewOptionsHeader({
                   value={settings.grouping}
                   onChange={(value) => void setOption("grouping", value)}
                   disabled={disabled}
+                  width={ORDER_SEGMENTED_WIDTH}
                   theme={theme}
                 />
               </OptionRow>

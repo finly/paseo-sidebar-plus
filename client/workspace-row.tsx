@@ -5,6 +5,7 @@ import { Icon } from "@getpaseo/plugin/client/ui";
 import { Fragment, memo, type ReactNode, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Platform, Pressable, Text, View } from "react-native";
 import { type DensityMetrics, type DisplaySettings, LIST_INSET, ROW_FIELDS, type RowField, densityMetrics, fieldsOnLine } from "../shared/display-settings";
+import { HostTag } from "./host-tag";
 import { CountChip } from "./count-chip";
 import { useT } from "./i18n";
 import { useLabelFieldValues } from "./label-fields";
@@ -122,6 +123,9 @@ export const WorkspaceRow = memo(function WorkspaceRow({
   settings,
   fieldValues = EMPTY_VALUES,
   pinned = false,
+  hostTag = null,
+  hostColor,
+  hostFill = false,
   indent,
   pressProps,
   onMenu,
@@ -137,6 +141,10 @@ export const WorkspaceRow = memo(function WorkspaceRow({
   fieldValues?: RowFieldValues;
   /** In the Pinned section: no project heading above, so the row sits flush and names its project. */
   pinned?: boolean;
+  /** Optional host badge for a workspace inside a project merged across hosts. */
+  hostTag?: string | null;
+  hostColor?: string;
+  hostFill?: boolean;
   /** Left padding; defaults to the indentation setting, or the row padding when pinned. */
   indent?: number;
   /** Long-press handling for the row (drag arming on touch). */
@@ -237,6 +245,16 @@ export const WorkspaceRow = memo(function WorkspaceRow({
         >
           {workspace.label}
         </Text>
+        {hostTag ? (
+          <HostTag
+            name={hostTag}
+            color={hostColor ?? theme.colors.foregroundMuted}
+            fill={hostFill}
+            fontSize={metrics.primaryFontSize}
+            lineHeight={metrics.primaryLineHeight}
+            maxWidth={96}
+          />
+        ) : null}
         {listAllowed && runningAgents > 0 ? (
           <Pressable
             accessibilityRole="button"

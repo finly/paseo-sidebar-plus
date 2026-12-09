@@ -213,6 +213,7 @@ type Run =
 
 function BulkArchiveBody({
   project,
+  matchesProject,
   activeKey,
   includeBackground,
   onClose,
@@ -220,6 +221,8 @@ function BulkArchiveBody({
   theme,
 }: {
   project: ProjectTarget;
+  /** Matches each workspace's raw host-qualified ref against the target's logical identity. */
+  matchesProject(workspace: Snapshot): boolean;
   activeKey: string | null;
   includeBackground: boolean;
   onClose(): void;
@@ -239,8 +242,8 @@ function BulkArchiveBody({
 
   const inProject = useCallback(
     (workspace: Snapshot) =>
-      workspace.project.key === project.key && workspace.archivingAt === null && (includeBackground || !workspace.background),
-    [project.key, includeBackground],
+      matchesProject(workspace) && workspace.archivingAt === null && (includeBackground || !workspace.background),
+    [matchesProject, includeBackground],
   );
   const workspaces = useWorkspaces({ where: inProject, orderBy: byStatusTime, groupBy: perWorkspace });
   const byStatus = useWorkspaces({ where: inProject, orderBy: byStatusTime, groupBy: byIndicator });
@@ -563,6 +566,7 @@ function BulkArchiveBody({
 /** Archive many of a project's workspaces at once. Nothing archives until the footer button is pressed. */
 export function BulkArchiveModal({
   project,
+  matchesProject,
   activeKey,
   includeBackground,
   onBack,
@@ -570,6 +574,8 @@ export function BulkArchiveModal({
   theme,
 }: {
   project: ProjectTarget | null;
+  /** Logical-project predicate; defaults to a raw ref match for a single-host project. */
+  matchesProject?(workspace: Snapshot): boolean;
   /** The open workspace's key; it is never selected by default. */
   activeKey: string | null;
   /** Lists background workspaces too (the view's "Show background workspaces" setting). */
@@ -599,6 +605,7 @@ export function BulkArchiveModal({
           <BulkArchiveBody
             key={project.key}
             project={project}
+            matchesProject={matchesProject ?? ((workspace) => workspace.project.key === project.key)}
             activeKey={activeKey}
             includeBackground={includeBackground}
             onClose={onClose}

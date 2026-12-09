@@ -28,8 +28,8 @@ export type Group = z.output<typeof group>;
 
 /**
  * Host-scoped (shared across devices) groups document.
- * `groups` array order is the display order (top-level groups, and each group's subgroups among themselves). `membership` maps a project key
- * (`ProjectRef.key`, host-qualified) to a group id; unmapped projects are ungrouped.
+ * `groups` array order is the display order (top-level groups, and each group's subgroups among themselves). `membership` maps a logical project key
+ * to a group id; legacy host-qualified ProjectRef keys are translated at read time; unmapped projects are ungrouped.
  * `projectOrder` is the Sidebar+ project display order (project keys) inside every group and ungrouped;
  * unlisted projects follow, in their natural order.
  */
@@ -89,4 +89,30 @@ export function sortByProjectOrder<T>(items: readonly T[], order: readonly strin
   const rank = new Map(order.map((key, index) => [key, index]));
   const at = (item: T) => rank.get(keyOf(item)) ?? Number.MAX_SAFE_INTEGER;
   return [...items].sort((a, b) => at(a) - at(b));
+}
+
+/** Maps keys through `resolve`, dropping duplicates while retaining first-seen order. */
+export function translateKeys(keys: readonly string[], resolve: (key: string) => string): string[] {
+  const seen = new Set<string>();
+  const next: string[] = [];
+  for (const key of keys) {
+    const mapped = resolve(key);
+    if (seen.has(mapped)) continue;
+    seen.add(mapped);
+    next.push(mapped);
+  }
+  return next;
+}
+
+/** Reads legacy host-qualified memberships as one logical project. Exact new keys win over aliases. */
+export function translateGroupsDocument(doc: GroupsDocument, resolve: (key: string) => string): GroupsDocument {
+  const membership: Record<string, string> = {};
+  for (const [key, groupId] of Object.entries(doc.membership)) {
+    const mapped = resolve(key);
+    if (mapped !== key && membership[mapped] === undefined) membership[mapped] = groupId;
+  }
+  for (const [key, groupId] of Object.entries(doc.membership)) {
+    if (resolve(key) === key) membership[key] = groupId;
+  }
+  return { ...doc, membership, projectOrder: translateKeys(doc.projectOrder, resolve) };
 }

@@ -1,4 +1,4 @@
-Sidebar+ is a sidebar view where you create groups for your projects, or group workspaces by status or label. Workspace rows show agent status and can include branch, pull request, checks, and service details.
+Sidebar+ is a sidebar view where you create groups for your projects, or group workspaces by status, label, or host. Workspace rows show agent status and can include branch, pull request, checks, and service details.
 
 ## Setup
 
@@ -14,7 +14,8 @@ Sidebar+ is a sidebar view where you create groups for your projects, or group w
 - **Collapse:** collapsed groups and projects show a count, plus a status dot when work needs attention or is running. Collapse all in the header folds or opens every section at once. Sections can also start collapsed.
 - **Open top workspace:** optional. A click on a project name opens its top workspace, and the chevron folds the project.
 - **Project icons:** optional. Project names show Paseo's own project icon, uploaded in Paseo's project settings or found in the repository, in place of the Sidebar+ icon. Projects without one keep their Sidebar+ icon.
-- **Group by:** project, status, or label.
+- **Group by:** project, status, label, or host. The header button cycles through all four; Display preferences also selects one directly.
+- **Cross-host projects:** the same logical project merges across hosts using Paseo's persisted projectKey, never its display name. Merged rows keep host tags and host-aware opening and actions.
 - **Order:** by name, last activity, or creation date, or Manual to drag workspaces into a saved order. In Manual, New workspaces picks where undragged ones sit.
 - **Caps:** show the newest few workspaces per project or label section, and hide ones untouched for a set number of days. The rest sit behind a Show more row, the header count stays the full one, the open workspace always shows, and searching or filtering ignores the caps.
 

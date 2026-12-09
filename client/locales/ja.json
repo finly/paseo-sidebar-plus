@@ -256,6 +256,7 @@
     "project": "プロジェクト",
     "status": "ステータス",
     "labels": "ラベル",
+    "host": "ホスト",
     "activity": "アクティビティ",
     "created": "作成日",
     "small": "小",
