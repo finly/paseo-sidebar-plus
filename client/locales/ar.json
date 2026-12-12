@@ -99,6 +99,7 @@
   },
   "a11y": {
     "status": "الحالة: {{status}}",
+    "bot": "روبوت",
     "label": "التسمية {{name}}",
     "service": "الخدمة {{label}}",
     "serviceUnhealthy": "الخدمة {{label}}، معطّلة",

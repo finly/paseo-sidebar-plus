@@ -91,6 +91,7 @@
   },
   "a11y": {
     "status": "ステータス：{{status}}",
+    "bot": "ボット",
     "label": "ラベル {{name}}",
     "service": "サービス {{label}}",
     "serviceUnhealthy": "サービス {{label}}、異常",

@@ -6,6 +6,7 @@ import { Fragment, memo, type ReactNode, useEffect, useMemo, useState } from "re
 import { ActivityIndicator, Platform, Pressable, Text, View } from "react-native";
 import { type DensityMetrics, type DisplaySettings, LIST_INSET, ROW_FIELDS, type RowField, densityMetrics, fieldsOnLine } from "../shared/display-settings";
 import { CountChip } from "./count-chip";
+import { BotBadge, useWorkspaceBot } from "./bot-badge";
 import { useT } from "./i18n";
 import { useLabelFieldValues } from "./label-fields";
 import { usePullRequestFieldValues } from "./pull-request-fields";
@@ -185,6 +186,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
   }, [snapshot, now, additions, deletions, theme, metrics, labels, pullRequest, services, fieldValues]);
   const lastActivity = settings.showLastActivity && snapshot ? lastActivityText(snapshot, now, t) : null;
   const runningAgents = useRunningAgentCount(reference, settings.showRunningAgents);
+  const bot = useWorkspaceBot(reference);
   const listOpen = useAgentListOpen(reference.key);
   const listAllowed = settings.showRunningAgents && workspace !== null && !workspace.archiving;
   // Turning the count off or archiving the workspace closes its agent list.
@@ -225,6 +227,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
         ) : (
           <StatusIndicator indicator={workspace.indicator} kind={workspace.kind} theme={theme} height={metrics.primaryLineHeight} />
         )}
+        {bot ? <BotBadge botId={bot.botId} working={bot.working && !archiving} theme={theme} size={metrics.primaryFontSize} /> : null}
         <Text
           numberOfLines={1}
           style={{

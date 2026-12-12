@@ -91,6 +91,7 @@
   },
   "a11y": {
     "status": "状态：{{status}}",
+    "bot": "机器人",
     "label": "标签 {{name}}",
     "service": "服务 {{label}}",
     "serviceUnhealthy": "服务 {{label}}，异常",

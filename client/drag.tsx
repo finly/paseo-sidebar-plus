@@ -1,7 +1,8 @@
 import type { PluginTheme } from "@getpaseo/plugin";
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
+  type GestureResponderEvent,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -62,11 +63,32 @@ interface Session {
 const IS_WEB = Platform.OS === "web";
 /** Web: pointer travel that turns a press into a drag. */
 const MOVE_THRESHOLD = 4;
-/** Touch: hold time that arms a drag. */
-export const DRAG_LONG_PRESS_MS = 350;
+/** Touch: hold time that arms a drag. Long enough that a finger resting before a swipe does not arm one. */
+export const DRAG_LONG_PRESS_MS = 500;
+/** Touch: finger travel that turns a press into a scroll, so it can no longer arm a drag. */
+const TOUCH_SLOP = 8;
 /** Auto-scroll band at the viewport edges, and top speed per tick. */
 const EDGE = 48;
 const MAX_SPEED = 14;
+
+/** One contact on a heading: a mouse button, or a finger or pen that may arm a drag if held still. */
+interface Press {
+  id: number;
+  type: string;
+  x: number;
+  y: number;
+  moved: boolean;
+  timer?: ReturnType<typeof setTimeout>;
+}
+
+/** The fields this module reads from a DOM pointer event (the plugin typechecks without the DOM library). */
+interface DomPointer {
+  pointerId: number;
+  pointerType: string;
+  clientX: number;
+  clientY: number;
+}
+const pointerOf = (event: { nativeEvent: unknown }) => event.nativeEvent as DomPointer;
 
 const itemKey = (item: DragItem) =>
   item.kind === "group"
@@ -121,6 +143,8 @@ export function useDragController({
   live.current = { groupIds, subgroupIds, parentOf, pinnedKeys, projectKeys, workspaceKeys, onDrop };
   const session = useRef<Session | null>(null);
   const armedRef = useRef(false);
+  /** The finger or pen contact a drag may arm from; the native long-press arms only through it. */
+  const touch = useRef<Press | null>(null);
   const layout = useRef({
     groups: new Map<string, Span>(),
     /** Group body offset inside its section. */
@@ -151,6 +175,14 @@ export function useDragController({
    * re-measure all offsets when a drag starts.
    */
   const nodes = useRef(new Map<string, { node: DomNode; apply(y: number, height: number): void }>()).current;
+
+  useEffect(
+    () => () => {
+      if (session.current) clearInterval(session.current.timer);
+      clearTimeout(touch.current?.timer);
+    },
+    [],
+  );
 
   return useMemo(() => {
     /** Applies a layout event and, on web, keeps the node for `remeasure`. */
@@ -376,6 +408,19 @@ export function useDragController({
       if (commit && s.target) live.current.onDrop(s.item, s.target);
     };
 
+    const arm = () => {
+      // A contact that already travelled is a scroll, even if a long-press still fires.
+      if (!touch.current || touch.current.moved) return;
+      armedRef.current = true;
+      setArmed(true);
+    };
+
+    const disarm = () => {
+      if (session.current) return;
+      armedRef.current = false;
+      setArmed(false);
+    };
+
     return {
       scrollRef,
       translate,
@@ -383,19 +428,22 @@ export function useDragController({
       target,
       /** Lock scrolling while a touch drag is armed or running. */
       locked: armed || dragging !== null,
-      canStart(gesture: PanResponderGestureState): boolean {
+      /** `mouse`: the press is a real mouse button (web), which drags on move. Anything else must be armed. */
+      canStart(gesture: PanResponderGestureState, mouse: boolean): boolean {
         if (session.current) return false;
-        if (IS_WEB) return Math.abs(gesture.dy) > MOVE_THRESHOLD || Math.abs(gesture.dx) > MOVE_THRESHOLD;
+        if (mouse) return Math.abs(gesture.dy) > MOVE_THRESHOLD || Math.abs(gesture.dx) > MOVE_THRESHOLD;
         return armedRef.current;
       },
-      arm() {
-        armedRef.current = true;
-        setArmed(true);
+      arm,
+      disarm,
+      holdTouch(press: Press) {
+        touch.current = press;
       },
-      disarm() {
-        if (session.current) return;
-        armedRef.current = false;
-        setArmed(false);
+      /** The contact ended or was invalidated: frees the scroll if it had armed a drag. */
+      dropTouch(press: Press) {
+        if (touch.current !== press) return;
+        touch.current = null;
+        disarm();
       },
       start,
       move(dy: number) {
@@ -510,6 +558,8 @@ export function useDragController({
         layout.content = height;
       },
       onScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
+        // The scroll won the gesture while a drag was armed: give the list back.
+        if (armedRef.current) disarm();
         layout.scrollY = event.nativeEvent.contentOffset.y;
         update();
       },
@@ -519,7 +569,7 @@ export function useDragController({
 
 export type DragController = ReturnType<typeof useDragController>;
 
-/** Wraps a heading so pressing and moving it (web) or long-pressing then moving it (touch) drags `item`. */
+/** Wraps a heading so pressing and moving it (mouse) or long-pressing then moving it (touch) drags `item`. */
 export function DragHandle({
   drag,
   item,
@@ -537,14 +587,92 @@ export function DragHandle({
 }) {
   const live = useRef({ drag, item });
   live.current = { drag, item };
+  /** This handle's own contact, and on web the touch or pen pointers down on it. */
+  const press = useRef<Press | null>(null);
+  const pointers = useRef(new Set<number>());
+  const clear = () => {
+    const current = press.current;
+    press.current = null;
+    if (!current) return;
+    clearTimeout(current.timer);
+    live.current.drag.dropTouch(current);
+  };
+  /** Starts a contact; web arms it after the hold, native through the heading's long-press (`dragPressProps`). */
+  const begin = (next: Omit<Press, "moved" | "timer">) => {
+    const current: Press = { ...next, moved: false };
+    if (IS_WEB && next.type !== "mouse") current.timer = setTimeout(() => live.current.drag.arm(), DRAG_LONG_PRESS_MS);
+    press.current = current;
+    if (next.type !== "mouse") live.current.drag.holdTouch(current);
+  };
+  /** Past the slop the contact is a scroll: it can no longer arm. */
+  const travel = (x: number, y: number) => {
+    const current = press.current;
+    if (!current || current.moved || current.type === "mouse") return;
+    if (Math.hypot(x - current.x, y - current.y) <= TOUCH_SLOP) return;
+    current.moved = true;
+    clearTimeout(current.timer);
+  };
+  // Unmounting frees only this handle's contact, and ends the drag if this is the item being dragged.
+  useEffect(
+    () => () => {
+      clear();
+      if (live.current.drag.isDragging(live.current.item)) live.current.drag.end(false);
+    },
+    [],
+  );
+  const release = (event: { nativeEvent: unknown }) => {
+    const { pointerId } = pointerOf(event);
+    pointers.current.delete(pointerId);
+    if (press.current?.id === pointerId) clear();
+  };
+  const contact = IS_WEB
+    ? {
+        onPointerDown(event: { nativeEvent: unknown }) {
+          const { pointerId, pointerType, clientX, clientY } = pointerOf(event);
+          clear();
+          if (pointerType === "mouse") {
+            pointers.current.clear();
+            begin({ id: pointerId, type: "mouse", x: clientX, y: clientY });
+            return;
+          }
+          pointers.current.add(pointerId);
+          // A second finger cancels the gesture rather than inheriting it.
+          if (pointers.current.size === 1) begin({ id: pointerId, type: pointerType, x: clientX, y: clientY });
+        },
+        onPointerMove(event: { nativeEvent: unknown }) {
+          const { pointerId, clientX, clientY } = pointerOf(event);
+          if (press.current?.id === pointerId) travel(clientX, clientY);
+        },
+        // The browser cancels the pointer when it takes the gesture to scroll.
+        onPointerUp: release,
+        onPointerCancel: release,
+        onLostPointerCapture: release,
+      }
+    : {
+        onTouchStart(event: GestureResponderEvent) {
+          const { pageX, pageY, touches } = event.nativeEvent;
+          clear();
+          if (touches.length === 1) begin({ id: 0, type: "touch", x: pageX, y: pageY });
+        },
+        onTouchMove(event: GestureResponderEvent) {
+          const { pageX, pageY, touches } = event.nativeEvent;
+          if (touches.length > 1) clear();
+          else travel(pageX, pageY);
+        },
+        onTouchEnd: clear,
+        onTouchCancel: clear,
+      };
   const responder = useMemo(
     () =>
       PanResponder.create({
-        onMoveShouldSetPanResponderCapture: (_event, gesture) => live.current.drag.canStart(gesture),
+        onMoveShouldSetPanResponderCapture: (_event, gesture) =>
+          live.current.drag.canStart(gesture, press.current?.type === "mouse"),
         onPanResponderGrant: (event) => live.current.drag.start(live.current.item, event.nativeEvent.pageY),
         onPanResponderMove: (_event, gesture) => live.current.drag.move(gesture.dy),
         onPanResponderRelease: () => live.current.drag.end(true),
         onPanResponderTerminate: () => live.current.drag.end(false),
+        // The scroll took the gesture before a drag started: free the list it would have locked.
+        onPanResponderReject: () => live.current.drag.disarm(),
         onPanResponderTerminationRequest: () => false,
         onShouldBlockNativeResponder: () => true,
       }),
@@ -553,6 +681,7 @@ export function DragHandle({
   return (
     <View
       {...responder.panHandlers}
+      {...contact}
       onLayout={(event) => {
         drag.onHeaderLayout(item)(event);
         onLayout?.(event);
@@ -565,7 +694,7 @@ export function DragHandle({
   );
 }
 
-/** Long-press props for a heading: on touch, long-press arms a drag; on web, drag starts on move. */
+/** Long-press props for a heading: on native, a long-press arms a drag. On web, `DragHandle` arms a touch itself. */
 export function dragPressProps(drag: DragController) {
   if (IS_WEB) return {};
   return { onLongPress: () => drag.arm(), onPressOut: () => drag.disarm(), delayLongPress: DRAG_LONG_PRESS_MS };
