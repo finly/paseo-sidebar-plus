@@ -1,4 +1,4 @@
-Sidebar+ is a sidebar view where you create groups for your projects, or group workspaces by status or label. Workspace rows show agent status and can include branch, pull request, checks, and service details.
+Sidebar+ is a sidebar view where you create groups for your projects, or group workspaces by status, label, or host. Workspace rows show agent status and can include branch, pull request, checks, and service details.
 
 ## Setup
 
@@ -9,12 +9,13 @@ Sidebar+ is a sidebar view where you create groups for your projects, or group w
 
 ## Organize
 
-- **Groups and subgroups:** put projects in groups, one subgroup level deep, each with a color and an icon or emoji.
+- **Groups and subgroups:** put projects in groups, one subgroup level deep, each with a color and an icon or emoji. New group is available in every grouping mode; creating one switches to Project so it is immediately visible.
 - **Drag to arrange:** reorder groups, subgroups, projects, and Pinned workspaces, or drag a project into another group. On touch, long-press first.
 - **Collapse:** collapsed groups and projects show a count, plus a status dot when work needs attention or is running. Collapse all in the header folds or opens every section at once. Sections can also start collapsed.
 - **Open top workspace:** optional. A click on a project name opens its top workspace, and the chevron folds the project.
 - **Project icons:** optional. Project names show Paseo's own project icon, uploaded in Paseo's project settings or found in the repository, in place of the Sidebar+ icon. Projects without one keep their Sidebar+ icon.
-- **Group by:** project, status, or label.
+- **Group by:** project or status. The header button switches between the two; Display preferences also selects one directly.
+- **Cross-host projects:** Aggregate hosts is off by default. Enable it to merge the same logical project across hosts using Paseo's persisted projectKey, never its display name. Project headings show every associated host tag, and opening and actions stay host-aware.
 - **Order:** by name, last activity, or creation date, or Manual to drag workspaces into a saved order. In Manual, New workspaces picks where undragged ones sit.
 - **Caps:** show the newest few workspaces per project or label section, and hide ones untouched for a set number of days. The rest sit behind a Show more row, the header count stays the full one, the open workspace always shows, and searching or filtering ignores the caps.
 
@@ -24,7 +25,7 @@ Sidebar+ is a sidebar view where you create groups for your projects, or group w
 - **Line 1:** the title, how many agents are running (sub-agents included), and last activity, each when its option is on.
 - **Running agents:** press the count to list the agents running in the workspace, with sub-agents under their parent, and open one.
 - **Row title:** the workspace title, name, or branch.
-- **Fields:** branch, project, pull request, checks, diff stats, running services, and labels. Put each on line 2 or line 3, or hide it. Pinned rows keep their project visible.
+- **Fields:** branch, project, host, pull request, checks, diff stats, running services, and labels. Put each on line 2 or line 3, or hide it. Pinned rows keep their project visible.
 - **Pull requests:** number and state, when the host has them. Press a pull request with a link to open it in your browser.
 - **Checks:** shown with text, as an icon only, or hidden.
 - **Services:** running services, with ports when available.

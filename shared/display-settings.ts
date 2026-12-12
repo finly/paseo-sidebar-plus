@@ -11,6 +11,7 @@ export type FieldPlacement = (typeof FIELD_PLACEMENTS)[number];
 export const ROW_FIELDS = [
   "branch",
   "project",
+  "host",
   "pullRequest",
   "checks",
   "diffStats",
@@ -22,6 +23,7 @@ export type RowField = (typeof ROW_FIELDS)[number];
 export const DEFAULT_FIELD_PLACEMENTS: Readonly<Record<RowField, FieldPlacement>> = {
   branch: "line2",
   project: "hidden",
+  host: "hidden",
   pullRequest: "line3",
   checks: "line3",
   services: "line3",
@@ -42,10 +44,10 @@ export const CHECKS_DISPLAYS = ["iconAndText", "icon", "none"] as const;
 export type ChecksDisplay = (typeof CHECKS_DISPLAYS)[number];
 
 /**
- * Sidebar sections, as in Paseo's sidebar grouping: by project (with Sidebar+ groups), by status bucket,
- * or one section per label (plus Unlabelled). Pinned workspaces keep their own section in every mode.
+ * Sidebar sections: logical project (with Sidebar+ groups and optional host aggregation) or status bucket.
+ * Pinned workspaces keep their own section in every mode.
  */
-export const GROUPINGS = ["project", "status", "label"] as const;
+export const GROUPINGS = ["project", "status"] as const;
 export type Grouping = (typeof GROUPINGS)[number];
 
 /** Workspace order within a project. */
@@ -125,9 +127,9 @@ const placement = z.enum(FIELD_PLACEMENTS);
 export const displaySettings = defineSettings({
   id: "display",
   scope: "host",
-  version: 2,
+  version: 3,
   migrate: (values, fromVersion) => {
-    if (fromVersion >= 2 || typeof values !== "object" || values === null) return values;
+    if (fromVersion >= 3 || typeof values !== "object" || values === null) return values;
     const { indentation } = values as { indentation?: unknown };
     if (typeof indentation !== "string" || !(indentation in V1_INDENTATIONS)) return values;
     return { ...values, indentation: V1_INDENTATIONS[indentation] };
@@ -137,6 +139,7 @@ export const displaySettings = defineSettings({
       .object({
         branch: placement.default(DEFAULT_FIELD_PLACEMENTS.branch),
         project: placement.default(DEFAULT_FIELD_PLACEMENTS.project),
+        host: placement.default(DEFAULT_FIELD_PLACEMENTS.host),
         pullRequest: placement.default(DEFAULT_FIELD_PLACEMENTS.pullRequest),
         checks: placement.default(DEFAULT_FIELD_PLACEMENTS.checks),
         services: placement.default(DEFAULT_FIELD_PLACEMENTS.services),
@@ -157,6 +160,8 @@ export const displaySettings = defineSettings({
     projectIcons: z.enum(PROJECT_ICON_SOURCES).default("sidebarPlus").catch("sidebarPlus"),
     /** With projects on several hosts: split ungrouped projects by host and tag grouped projects with their host. */
     showHosts: z.boolean().default(true),
+    /** Off preserves host-local Project headings. On uses Paseo projectKey to merge logical projects across hosts. */
+    aggregateHosts: z.boolean().default(false),
     /** Host tag color per host, keyed by server id; unset hosts use the accent. */
     hostColors: z.record(z.string(), z.enum(HOST_COLORS)).default({}),
     /** The view's own search field, on by default: it filters this list in place. */

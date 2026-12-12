@@ -196,6 +196,7 @@
   "fields": {
     "branch": "Branch",
     "project": "Project",
+    "host": "Host",
     "pullRequest": "Pull request",
     "checks": "Checks",
     "services": "Services",
@@ -227,6 +228,7 @@
     "display": "Display",
     "density": "Density",
     "showHosts": "Show hosts",
+    "aggregateHosts": "Aggregate hosts",
     "hostColors": "Host colors",
     "showBackground": "Show background workspaces",
     "showLastActivity": "Show last activity",
@@ -255,7 +257,6 @@
     "branch": "Branch",
     "project": "Project",
     "status": "Status",
-    "labels": "Labels",
     "activity": "Activity",
     "created": "Created",
     "small": "Small",

@@ -41,7 +41,7 @@ You can switch back to the default sidebar in that same setting.
 
 ## Organize
 
-- **Groups and subgroups**, one level deep, each with a color and an icon or emoji.
+- **Groups and subgroups**, one level deep, each with a color and an icon or emoji. New group is available in every grouping mode; creating one switches to Project so it is immediately visible.
 - **Drag and drop** groups, subgroups, projects, and Pinned. Long-press on touch.
 - **Order** workspaces by name, last activity, or creation date, or drag them into a manual order saved per project.
 - **Caps** per section: show the newest few workspaces and hide ones untouched for a set number of days. The rest sit behind a Show more row.
@@ -59,7 +59,7 @@ You can switch back to the default sidebar in that same setting.
 - **Status** for running, needs input, attention, done, and failed.
 - **Pull request** number and state: open, draft, merged, or closed. Press it to open the PR.
 - **Checks** as passed, pending, or failed count. Show them with text, as an icon only, or hide them.
-- **Diff stats**, **running services** (with ports when available), and **labels**.
+- **Diff stats**, **running services** (with ports when available), **host**, and **labels**. The host field has Line 2, Line 3, and Off placements independently of project-level Show hosts.
 - **Running agents** per workspace, sub-agents included, on by default. Press the count to list them and open one.
 - **Last activity** time, on by default.
 - **Row title** from the workspace title, name, or branch.
@@ -75,7 +75,7 @@ You can switch back to the default sidebar in that same setting.
 - **Jump to current** brings the open workspace back into view.
 - **Jump to latest** brings the most recently active workspace into view.
 - **Sticky headings** on web and desktop.
-- **Group by** project, status, or label.
+- **Group by** project or status. Press the header button to switch without opening preferences. Labels remain available for filtering and workspace fields, not as a grouping mode.
 
 ![Search matching across groups, with Jump to current](assets/06-search.png)
 
@@ -101,8 +101,9 @@ You can switch back to the default sidebar in that same setting.
 
 With projects on several hosts:
 
-- **Ungrouped projects** split by host.
-- **Host tags** on grouped projects, with a color per host.
+- **Aggregate hosts is off by default:** project headings stay separate per host. Turn it on to merge the same logical project across hosts using Paseo's persisted `projectKey`, never its display name. Duplicate registrations within one host keep placement identities.
+- **Group by Host** creates one section per connected host while every workspace keeps its own host-aware ref for opening and actions.
+- **Project headings show every associated host tag** when Show hosts is on, including all hosts on a merged project. The independent Host row field optionally shows a workspace's host on Line 2 or Line 3.
 
 ## Your language, your theme
 
@@ -116,7 +117,7 @@ With projects on several hosts:
 
 ## Settings
 
-Open **Display preferences** with the sliders button to choose row fields, adjust density, or filter by host, project, or label.
+Press the **Group by** button in the header to switch between project and status grouping without opening preferences. Open **Display preferences** with the sliders button to choose a grouping directly, enable optional host aggregation, select row fields, adjust density, or filter by host, project, or label.
 
 ![Display preferences](assets/04-display-preferences.png)
 

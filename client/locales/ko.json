@@ -196,6 +196,7 @@
   "fields": {
     "branch": "브랜치",
     "project": "프로젝트",
+    "host": "호스트",
     "pullRequest": "풀 리퀘스트",
     "checks": "검사",
     "services": "서비스",
@@ -227,6 +228,7 @@
     "display": "표시",
     "density": "밀도",
     "showHosts": "호스트 표시",
+    "aggregateHosts": "호스트 집계",
     "hostColors": "호스트 색상",
     "showBackground": "백그라운드 워크스페이스 표시",
     "showLastActivity": "최근 활동 표시",
@@ -255,7 +257,6 @@
     "branch": "브랜치",
     "project": "프로젝트",
     "status": "상태",
-    "labels": "레이블",
     "activity": "활동",
     "created": "생성일",
     "small": "작게",

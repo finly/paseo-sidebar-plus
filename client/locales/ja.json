@@ -196,6 +196,7 @@
   "fields": {
     "branch": "ブランチ",
     "project": "プロジェクト",
+    "host": "ホスト",
     "pullRequest": "プルリクエスト",
     "checks": "チェック",
     "services": "サービス",
@@ -227,6 +228,7 @@
     "display": "表示",
     "density": "密度",
     "showHosts": "ホストを表示",
+    "aggregateHosts": "ホストを集約",
     "hostColors": "ホストの色",
     "showBackground": "バックグラウンドのワークスペースを表示",
     "showLastActivity": "最終アクティビティを表示",
@@ -255,7 +257,6 @@
     "branch": "ブランチ",
     "project": "プロジェクト",
     "status": "ステータス",
-    "labels": "ラベル",
     "activity": "アクティビティ",
     "created": "作成日",
     "small": "小",

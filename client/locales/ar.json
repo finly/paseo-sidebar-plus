@@ -208,6 +208,7 @@
   "fields": {
     "branch": "الفرع",
     "project": "المشروع",
+    "host": "المضيف",
     "pullRequest": "طلب الدمج",
     "checks": "الفحوص",
     "services": "الخدمات",
@@ -251,6 +252,7 @@
     "display": "العرض",
     "density": "الكثافة",
     "showHosts": "إظهار المضيفين",
+    "aggregateHosts": "تجميع المضيفين",
     "hostColors": "ألوان المضيفين",
     "showBackground": "إظهار مساحات العمل الخلفية",
     "showLastActivity": "إظهار آخر نشاط",
@@ -279,7 +281,6 @@
     "branch": "الفرع",
     "project": "المشروع",
     "status": "الحالة",
-    "labels": "التسميات",
     "activity": "النشاط",
     "created": "الإنشاء",
     "small": "صغير",

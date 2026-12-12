@@ -196,6 +196,7 @@
   "fields": {
     "branch": "Branche",
     "project": "Projet",
+    "host": "Hôte",
     "pullRequest": "Pull request",
     "checks": "Vérifications",
     "services": "Services",
@@ -227,6 +228,7 @@
     "display": "Affichage",
     "density": "Densité",
     "showHosts": "Afficher les hôtes",
+    "aggregateHosts": "Regrouper les hôtes",
     "hostColors": "Couleurs des hôtes",
     "showBackground": "Afficher les espaces en arrière-plan",
     "showLastActivity": "Afficher la dernière activité",
@@ -255,7 +257,6 @@
     "branch": "Branche",
     "project": "Projet",
     "status": "Statut",
-    "labels": "Libellés",
     "activity": "Activité",
     "created": "Création",
     "small": "Petit",

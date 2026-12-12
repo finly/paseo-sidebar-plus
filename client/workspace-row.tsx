@@ -1,6 +1,6 @@
 import type { PluginTheme } from "@getpaseo/plugin";
 import type { PluginSidebarViewProps, WorkspaceRef } from "@getpaseo/plugin/client";
-import { useWorkspace } from "@getpaseo/plugin/client";
+import { useHosts, useWorkspace } from "@getpaseo/plugin/client";
 import { Icon } from "@getpaseo/plugin/client/ui";
 import { Fragment, memo, type ReactNode, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Platform, Pressable, Text, View } from "react-native";
@@ -150,6 +150,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
   const [buttonHovered, setButtonHovered] = useState(false);
   const showMenu = SHOW_MENU_ALWAYS || hovered || buttonHovered;
   const titleSource = settings.title;
+  const hostLabel = useHosts().find((host) => host.serverId === reference.hostId)?.label ?? reference.hostId;
   const workspace = useWorkspace(reference, (item) => ({
     label:
       titleSource === "name"
@@ -181,8 +182,8 @@ export const WorkspaceRow = memo(function WorkspaceRow({
       additions > 0 || deletions > 0 ? (
         <DiffStats additions={additions} deletions={deletions} theme={theme} metrics={metrics} />
       ) : null;
-    return { ...text, diffStats, ...labels, ...pullRequest, ...services, ...fieldValues };
-  }, [snapshot, now, additions, deletions, theme, metrics, labels, pullRequest, services, fieldValues]);
+    return { ...text, host: hostLabel, diffStats, ...labels, ...pullRequest, ...services, ...fieldValues };
+  }, [snapshot, now, additions, deletions, hostLabel, theme, metrics, labels, pullRequest, services, fieldValues]);
   const lastActivity = settings.showLastActivity && snapshot ? lastActivityText(snapshot, now, t) : null;
   const runningAgents = useRunningAgentCount(reference, settings.showRunningAgents);
   const listOpen = useAgentListOpen(reference.key);

@@ -106,12 +106,17 @@ function GroupChoice({
 /** Move a project into a group or back to ungrouped. Picking an option saves and closes. */
 export function MoveProjectModal({
   project,
+  currentGroupId,
+  resolveProjectKey,
   onBack,
   onClose,
   onNewGroup,
   theme,
 }: {
   project: ProjectTarget | null;
+  /** Logical project's current group when the caller has already translated legacy aliases. */
+  currentGroupId?: string | null;
+  resolveProjectKey?(key: string): string;
   /** Shows a back button in the title that returns to the project menu. */
   onBack?(project: ProjectTarget): void;
   onClose(): void;
@@ -119,11 +124,15 @@ export function MoveProjectModal({
   theme: PluginTheme;
 }) {
   const t = useT();
-  const { state, groups, moveProject } = useGroups();
+  const { state, groups, moveProject } = useGroups(resolveProjectKey);
   const [busy, setBusy] = useState(false);
   useEffect(() => setBusy(false), [project]);
 
-  const current = project ? (groupOfProject(groups, project.key)?.id ?? null) : null;
+  const current = project
+    ? currentGroupId !== undefined
+      ? currentGroupId
+      : (groupOfProject(groups, project.key)?.id ?? null)
+    : null;
   const disabled = state.status !== "ready" || busy;
   const choose = async (groupId: string | null) => {
     if (!project) return;

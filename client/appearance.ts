@@ -9,7 +9,10 @@ import {
 } from "../shared/appearance";
 
 /** Host-scoped project and Pinned heading appearance (shared across devices), with lookups and setters. */
-export function useAppearance() {
+export function useAppearance(
+  aliasesByIdentity?: ReadonlyMap<string, readonly string[]>,
+  resolveProjectKey: (key: string) => string = (key) => key,
+) {
   const state = useSettings(appearanceSettings);
   const doc = state.status === "ready" ? state.values : EMPTY_APPEARANCE;
   const projectAppearance = useCallback(
@@ -20,11 +23,14 @@ export function useAppearance() {
   const setProjectAppearance = useCallback(
     (projectKey: string, value: Appearance): Promise<boolean> => {
       if (state.status !== "ready") return Promise.resolve(false);
-      const { [projectKey]: _previous, ...rest } = state.values.projects;
-      const projects = isEmptyAppearance(value) ? rest : { ...rest, [projectKey]: value };
+      const projects = { ...state.values.projects };
+      for (const key of [projectKey, ...(aliasesByIdentity?.get(projectKey) ?? [])]) {
+        if (resolveProjectKey(key) === projectKey) delete projects[key];
+      }
+      if (!isEmptyAppearance(value)) projects[projectKey] = value;
       return state.save({ ...state.values, projects }, state.revision);
     },
-    [state],
+    [state, aliasesByIdentity, resolveProjectKey],
   );
   const setPinnedAppearance = useCallback(
     (value: Appearance): Promise<boolean> => {

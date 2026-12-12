@@ -196,6 +196,7 @@
   "fields": {
     "branch": "分支",
     "project": "项目",
+    "host": "主机",
     "pullRequest": "拉取请求",
     "checks": "检查",
     "services": "服务",
@@ -227,6 +228,7 @@
     "display": "显示",
     "density": "密度",
     "showHosts": "显示主机",
+    "aggregateHosts": "聚合 Host",
     "hostColors": "主机颜色",
     "showBackground": "显示后台工作区",
     "showLastActivity": "显示最近活动",
@@ -255,7 +257,6 @@
     "branch": "分支",
     "project": "项目",
     "status": "状态",
-    "labels": "标签",
     "activity": "活动",
     "created": "创建时间",
     "small": "小",

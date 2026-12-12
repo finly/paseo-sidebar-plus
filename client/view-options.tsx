@@ -29,6 +29,7 @@ import { useEscapeKey } from "./web";
 const FIELD_LABELS: Record<RowField, MessageKey> = {
   branch: "fields.branch",
   project: "fields.project",
+  host: "fields.host",
   pullRequest: "fields.pullRequest",
   checks: "fields.checks",
   services: "fields.services",
@@ -62,7 +63,6 @@ const TITLE_OPTIONS: readonly Option<TitleSource>[] = [
 const GROUPING_OPTIONS: readonly Option<Grouping>[] = [
   { label: "options.project", value: "project" },
   { label: "options.status", value: "status" },
-  { label: "options.labels", value: "label" },
 ];
 
 const SORT_OPTIONS: readonly Option<SortOrder>[] = [
@@ -681,6 +681,7 @@ const TOOLTIP_DELAY = 500;
 function HeaderButton({
   label,
   active = false,
+  disabled = false,
   onPress,
   theme,
   children,
@@ -688,6 +689,7 @@ function HeaderButton({
   label: string;
   /** Highlighted: the control's state is on (an icon that toggles something). */
   active?: boolean;
+  disabled?: boolean;
   onPress(): void;
   theme: PluginTheme;
   /** The glyph, drawn in the color the button's state calls for. */
@@ -717,6 +719,8 @@ function HeaderButton({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
+        accessibilityState={{ disabled }}
+        disabled={disabled}
         onPress={() => {
           dismiss();
           onPress();
@@ -731,6 +735,7 @@ function HeaderButton({
           borderRadius: 6,
           alignItems: "center",
           justifyContent: "center",
+          opacity: disabled ? 0.5 : 1,
           backgroundColor: active || pressed || resting ? theme.colors.surface2 : "transparent",
         })}
       >
@@ -766,6 +771,7 @@ function HeaderButton({
 export function ViewOptionsHeader({
   theme,
   settings,
+  resolveProjectKey,
   filters,
   filterOptions,
   onNewGroup,
@@ -778,6 +784,7 @@ export function ViewOptionsHeader({
 }: {
   theme: PluginTheme;
   settings: DisplaySettings;
+  resolveProjectKey(key: string): string;
   /** The filters as applied (stale keys resolved away). */
   filters: Filters;
   filterOptions: FilterOptions;
@@ -799,9 +806,11 @@ export function ViewOptionsHeader({
   const toggleExpanded = (kind: FilterKind) => setExpandedFilter((current) => (current === kind ? null : kind));
   const [hostColorsExpanded, setHostColorsExpanded] = useState(false);
   const [open, setOpen] = useState(false);
-  const { state, filters: storedFilters, setFieldPlacement, setOption, setHostColor, setOrder, toggleFilter, clearFilters } = useDisplaySettings();
+  const { state, filters: storedFilters, setFieldPlacement, setOption, setHostColor, setOrder, toggleFilter, clearFilters } = useDisplaySettings(resolveProjectKey);
   const hosts = useHosts();
   const disabled = state.status !== "ready";
+  const currentGrouping = GROUPING_OPTIONS.find((option) => option.value === settings.grouping) ?? GROUPING_OPTIONS[0];
+  const nextGrouping = GROUPING_OPTIONS[(GROUPING_OPTIONS.indexOf(currentGrouping) + 1) % GROUPING_OPTIONS.length].value;
   const manualOrder = settings.grouping === "project" && settings.manualOrder;
   /** Manual is offered only where drag order exists; labels and status keep the three sorts. */
   const orderOptions: readonly Option<OrderValue>[] = settings.grouping === "project" ? ORDER_OPTIONS : SORT_OPTIONS;
@@ -852,8 +861,7 @@ export function ViewOptionsHeader({
           </Text>
         )}
         <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-          {/* Groups only exist in project grouping. */}
-          {settings.grouping === "project" ? newGroup : null}
+          {newGroup}
           <HeaderButton
             label={t(allCollapsed ? "a11y.expandAll" : "a11y.collapseAll")}
             active={allCollapsed}
@@ -861,6 +869,14 @@ export function ViewOptionsHeader({
             theme={theme}
           >
             {(color) => <Icon name={allCollapsed ? "UnfoldVertical" : "FoldVertical"} size={16} color={color} />}
+          </HeaderButton>
+          <HeaderButton
+            label={t("a11y.option", { name: t("options.groupBy"), value: t(currentGrouping.label) })}
+            disabled={disabled || state.saving}
+            onPress={() => void setOption("grouping", nextGrouping)}
+            theme={theme}
+          >
+            {(color) => <Icon name="ListTree" size={16} color={color} />}
           </HeaderButton>
           <HeaderButton label={t("options.preferences")} onPress={() => setOpen(true)} theme={theme}>
             {(color) => <SlidersIcon color={color} />}
@@ -1054,6 +1070,13 @@ export function ViewOptionsHeader({
             <SectionTitle title={t("options.projectSection")} theme={theme} />
             <View style={{ paddingLeft: SECTION_INDENT }}>
               <SwitchRow
+                label={t("options.aggregateHosts")}
+                value={settings.aggregateHosts}
+                onChange={(value) => void setOption("aggregateHosts", value)}
+                disabled={disabled}
+                theme={theme}
+              />
+              <SwitchRow
                 label={t("options.showHosts")}
                 value={settings.showHosts}
                 onChange={(value) => void setOption("showHosts", value)}
@@ -1176,6 +1199,7 @@ export function ViewOptionsHeader({
                   value={settings.grouping}
                   onChange={(value) => void setOption("grouping", value)}
                   disabled={disabled}
+                  width={ORDER_SEGMENTED_WIDTH}
                   theme={theme}
                 />
               </OptionRow>
@@ -1209,7 +1233,7 @@ export function ViewOptionsHeader({
                   />
                 </OptionRow>
               ) : null}
-              {/* Section caps: project and label sections only; status sections are already time buckets. */}
+              {/* Section caps: project sections only; status sections are already time buckets. */}
               <NumberRow
                 label={t("options.sectionRows")}
                 value={settings.sectionRowLimit}
