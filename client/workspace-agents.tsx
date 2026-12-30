@@ -170,6 +170,7 @@ const AgentItem = memo(function AgentItem({
   inset: number;
 }) {
   const t = useT();
+  const [hovered, setHovered] = useState(false);
   const agent = useAgent(reference, selectItem, sameItem);
   const waitsForPermission = useWaitsForPermission(reference);
   const agentId = agent?.id ?? null;
@@ -179,6 +180,7 @@ const AgentItem = memo(function AgentItem({
   );
   const children = useAgents({ hosts, where: isChild, orderBy: NEWEST_FIRST });
   if (!agent) return null;
+  const isActive = reference.key === activeAgentKey;
   const title = agent.title ?? t("row.untitledAgent");
   const lineHeight = metrics.secondaryLineHeight + 6;
   return (
@@ -187,17 +189,33 @@ const AgentItem = memo(function AgentItem({
         accessibilityRole="button"
         accessibilityLabel={t("a11y.openAgent", { name: title })}
         onPress={() => navigation.openAgent(reference)}
-        style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({
+        onHoverIn={() => setHovered(true)}
+        onHoverOut={() => setHovered(false)}
+        style={{
           flexDirection: "row",
           alignItems: "center",
           gap: 6,
           minHeight: lineHeight,
           paddingLeft: inset + depth * NEST_INDENT,
           paddingRight: 12,
-          backgroundColor:
-            reference.key === activeAgentKey ? theme.colors.surface2 : pressed || hovered ? theme.colors.surface1 : "transparent",
-        })}
+          backgroundColor: "transparent",
+        }}
       >
+        {isActive || hovered ? (
+          <View
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              top: 1,
+              right: 6,
+              bottom: 1,
+              left: 6,
+              borderRadius: 6,
+              backgroundColor: theme.colors.foreground,
+              opacity: isActive ? 0.08 : 0.04,
+            }}
+          />
+        ) : null}
         <StatusIndicator indicator={agent.needsInput || waitsForPermission ? "needs_input" : "running"} kind="local_checkout" theme={theme} height={lineHeight} />
         <Text
           numberOfLines={1}
@@ -207,6 +225,7 @@ const AgentItem = memo(function AgentItem({
             color: theme.colors.foreground,
             fontSize: metrics.secondaryFontSize,
             lineHeight: metrics.secondaryLineHeight,
+            fontWeight: isActive ? "600" : undefined,
           }}
         >
           {title}
