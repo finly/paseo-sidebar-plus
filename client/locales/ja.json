@@ -7,6 +7,7 @@
     "workspaces": "ワークスペース"
   },
   "common": {
+    "noProject": "プロジェクトなし",
     "back": "戻る",
     "cancel": "キャンセル",
     "save": "保存",

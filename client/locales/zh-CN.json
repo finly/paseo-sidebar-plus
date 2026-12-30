@@ -7,6 +7,7 @@
     "workspaces": "工作区"
   },
   "common": {
+    "noProject": "无项目",
     "back": "返回",
     "cancel": "取消",
     "save": "保存",

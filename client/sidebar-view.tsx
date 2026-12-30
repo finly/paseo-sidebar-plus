@@ -13,6 +13,8 @@ import {
   matchesSearch,
   mergeVisibleOrder,
   normalizeQuery,
+  noProjectKey,
+  projectBucket,
   resolveFilters,
 } from "../shared/filters";
 import {
@@ -116,7 +118,7 @@ const STATUS_SECTIONS: readonly { readonly indicator: WorkspaceIndicator; readon
 /** Paseo's status section row order: longest-standing status last, then project, then name. */
 const byStatusTime = (a: Snapshot, b: Snapshot) =>
   byTimeDesc(a.statusEnteredAt, b.statusEnteredAt) ||
-  a.projectDisplayName.localeCompare(b.projectDisplayName) ||
+  (a.projectDisplayName ?? "").localeCompare(b.projectDisplayName ?? "") ||
   a.name.localeCompare(b.name) ||
   a.id.localeCompare(b.id);
 
@@ -135,10 +137,6 @@ const byLabelSection = (workspace: Snapshot) => {
   return [...sections].map(([key, title]) => ({ key: `label:${key}`, title }));
 };
 
-const groupByProject = (workspace: Snapshot) => ({
-  key: workspace.project.key,
-  title: workspace.projectDisplayName,
-});
 const hideBackground = (workspace: Snapshot) => !workspace.background;
 const matchNone = () => false;
 const byLabel = (workspace: Snapshot) => workspace.labels;
@@ -267,7 +265,7 @@ function ProjectHeader({
   onOpenTop: (() => void) | null;
   /** Starts Paseo's new workspace flow for the project; null hides the + button. */
   onNewWorkspace: (() => void) | null;
-  onMenu(): void;
+  onMenu?: () => void;
   /** Long-press handling for the heading (drag arming on touch). */
   pressProps?: { onLongPress?(): void; onPressOut?(): void; delayLongPress?: number };
   theme: PluginSidebarViewProps["theme"];
@@ -354,16 +352,18 @@ function ProjectHeader({
           theme={theme}
         />
       ) : null}
-      <HeadingButton
-        icon="Ellipsis"
-        label={t("a11y.projectActions", { name: title })}
-        visible={showActions}
-        // 2px after +, as between the view header buttons: the + sits under the new group button.
-        marginLeft={onNewWorkspace ? 2 - HEADING_GAP : undefined}
-        onPress={onMenu}
-        onHoverChange={setButtonHovered}
-        theme={theme}
-      />
+      {onMenu ? (
+        <HeadingButton
+          icon="Ellipsis"
+          label={t("a11y.projectActions", { name: title })}
+          visible={showActions}
+          // 2px after +, as between the view header buttons: the + sits under the new group button.
+          marginLeft={onNewWorkspace ? 2 - HEADING_GAP : undefined}
+          onPress={onMenu}
+          onHoverChange={setButtonHovered}
+          theme={theme}
+        />
+      ) : null}
     </>
   );
   /** Vertical padding lives on the pressables, so in On mode the title and chevron cover the full row height. */
@@ -721,6 +721,15 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
     setPinnedAppearance,
   } = useAppearance();
   const hosts = useHosts();
+  const noProjectKeys = useMemo(() => new Set(hosts.map((host) => noProjectKey(host.serverId))), [hosts]);
+  const noProjectTitle = t("common.noProject");
+  const groupByProject = useMemo(
+    () => (workspace: Snapshot) => ({
+      key: projectBucket(workspace),
+      title: workspace.projectDisplayName ?? noProjectTitle,
+    }),
+    [noProjectTitle],
+  );
   const backgroundWhere = settings.showBackground ? undefined : hideBackground;
   const pinnedBackgroundWhere = settings.showBackground ? isPinned : isPinnedForeground;
   /** Before filters: the filter options, "were there workspaces at all", and full orders for drags made while filtered. */
@@ -840,8 +849,8 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
       const items = pinnedKeys.size > 0 ? ordered.filter((reference) => !pinnedKeys.has(reference.key)) : ordered;
       return items === project.items ? project : { ...project, items: [...items] };
     });
-    return searching ? all.filter((project) => project.items.length > 0) : all;
-  }, [grouped, groupsDoc.projectOrder, pinned, manualSort, workspaceOrders, searching]);
+    return all.filter((project) => project.items.length > 0 || (!searching && !noProjectKeys.has(String(project.key))));
+  }, [grouped, groupsDoc.projectOrder, pinned, manualSort, workspaceOrders, searching, noProjectKeys]);
   /**
    * The rows each project shows with the cap applied. The view renders these, and drag targets use their
    * keys, so a drop index matches what is on screen rather than the full list with hidden rows mixed in.
@@ -964,7 +973,7 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
   /** Displayed project keys of a group (null: ungrouped). */
   const containerProjectKeys = (groupId: string | null): string[] =>
     groupId === null
-      ? ungrouped.map((project) => String(project.key))
+      ? ungrouped.map((project) => String(project.key)).filter((key) => !noProjectKeys.has(key))
       : projects
           .map((project) => String(project.key))
           .filter((key) => groupOfProject(groupsDoc, key)?.id === groupId);
@@ -973,7 +982,7 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
     const stored = new Set(groupsDoc.projectOrder);
     const fresh = sortByProjectOrder(unfiltered, groupsDoc.projectOrder, (project) => String(project.key))
       .map((project) => String(project.key))
-      .filter((key) => !stored.has(key));
+      .filter((key) => !noProjectKeys.has(key) && !stored.has(key));
     return [...groupsDoc.projectOrder, ...fresh];
   };
   const drag = useDragController({
@@ -1189,7 +1198,8 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
       : null;
     const item: DragItem = { kind: "project", key, groupId };
     const projectRef = projectRefs.get(key) ?? null;
-    const rowDrag = manualSort;
+    const projectless = noProjectKeys.has(key);
+    const rowDrag = manualSort && !projectless;
     const header = (
       <ProjectHeader
         title={title}
@@ -1207,8 +1217,8 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
         openTopMode={settings.openTopWorkspaceOn}
         onOpenTop={onOpenTop}
         onNewWorkspace={projectRef ? () => navigation.openProject(projectRef) : null}
-        onMenu={() => setProjectMenu({ key, title, ref: projectRef })}
-        pressProps={pressProps}
+        onMenu={projectless ? undefined : () => setProjectMenu({ key, title, ref: projectRef })}
+        pressProps={projectless ? undefined : pressProps}
         theme={theme}
         fontSize={metrics.primaryFontSize}
         lineHeight={metrics.primaryLineHeight}
@@ -1271,9 +1281,11 @@ export function SidebarPlusView({ active, navigation, theme }: PluginSidebarView
         onLayout={drag.onProjectLayout(key)}
         theme={theme}
       >
-        <DragHandle drag={drag} item={item} style={drag.isDragging(item) ? undefined : sticky}>
-          {header}
-        </DragHandle>
+        {projectless ? header : (
+          <DragHandle drag={drag} item={item} style={drag.isDragging(item) ? undefined : sticky}>
+            {header}
+          </DragHandle>
+        )}
         {body}
       </DragBlock>
     );

@@ -7,6 +7,7 @@
     "workspaces": "مساحات العمل"
   },
   "common": {
+    "noProject": "بلا مشروع",
     "back": "رجوع",
     "cancel": "إلغاء",
     "save": "حفظ",

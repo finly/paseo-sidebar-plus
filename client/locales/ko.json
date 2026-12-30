@@ -7,6 +7,7 @@
     "workspaces": "워크스페이스"
   },
   "common": {
+    "noProject": "프로젝트 없음",
     "back": "뒤로",
     "cancel": "취소",
     "save": "저장",
