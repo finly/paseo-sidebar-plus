@@ -212,10 +212,26 @@ export const WorkspaceRow = memo(function WorkspaceRow({
         paddingLeft,
         justifyContent: "center",
         gap: metrics.lineGap,
-        backgroundColor: active ? theme.colors.surface2 : "transparent",
+        backgroundColor: "transparent",
         opacity: archiving ? 0.6 : 1,
       }}
     >
+      {active || hovered ? (
+        /* Neutral translucent pill so active/hovered rows contrast cleanly on any light or dark sidebar surface. */
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            top: 1,
+            right: 6,
+            bottom: 1,
+            left: 6,
+            borderRadius: 6,
+            backgroundColor: theme.colors.foreground,
+            opacity: active ? 0.08 : 0.04,
+          }}
+        />
+      ) : null}
       <View style={{ flexDirection: "row", alignItems: "center", gap: DOT_GAP }}>
         {archiving ? (
           <View style={{ width: STATUS_SLOT_SIZE, height: metrics.primaryLineHeight, alignItems: "center", justifyContent: "center" }}>
@@ -233,6 +249,7 @@ export const WorkspaceRow = memo(function WorkspaceRow({
             color: theme.colors.foreground,
             fontSize: metrics.primaryFontSize,
             lineHeight: metrics.primaryLineHeight,
+            fontWeight: active ? "600" : undefined,
           }}
         >
           {workspace.label}
