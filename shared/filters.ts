@@ -56,10 +56,19 @@ export function hasActiveFilters(filters: Filters): boolean {
   return filters.hosts.length > 0 || filters.projects.length > 0 || filters.labels.length > 0;
 }
 
+/** Paseo 0.22+ can return a workspace with no project. This bucket is local UI state only. */
+export function projectBucket(workspace: Pick<PluginWorkspaceSnapshot, "project" | "hostId">): string {
+  return workspace.project?.key ?? noProjectKey(workspace.hostId);
+}
+
+export function noProjectKey(hostId: string): string {
+  return JSON.stringify(["sidebar-plus:no-project", hostId, null]);
+}
+
 /** Host, project, and label match; several selected labels include a workspace carrying any of them. */
 export function matchesFilters(workspace: PluginWorkspaceSnapshot, filters: Filters): boolean {
   if (filters.hosts.length > 0 && !filters.hosts.includes(workspace.hostId)) return false;
-  if (filters.projects.length > 0 && !filters.projects.includes(workspace.project.key)) return false;
+  if (filters.projects.length > 0 && !filters.projects.includes(projectBucket(workspace))) return false;
   if (filters.labels.length === 0) return true;
   const keys = new Set(workspace.labels.map(labelKey).filter(Boolean));
   return filters.labels.some((key) => (key === UNLABELLED_KEY ? keys.size === 0 : keys.has(key)));

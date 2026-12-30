@@ -239,7 +239,7 @@ function BulkArchiveBody({
 
   const inProject = useCallback(
     (workspace: Snapshot) =>
-      workspace.project.key === project.key && workspace.archivingAt === null && (includeBackground || !workspace.background),
+      workspace.project?.key === project.key && workspace.archivingAt === null && (includeBackground || !workspace.background),
     [project.key, includeBackground],
   );
   const workspaces = useWorkspaces({ where: inProject, orderBy: byStatusTime, groupBy: perWorkspace });
